@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Sensemaker
   module Paths
     def self.sensemaker_package_folder
@@ -26,6 +28,14 @@ module Sensemaker
 
     def self.sensemaker_data_folder
       Rails.root.join(sensemaker_relative_data_folder)
+    end
+
+    def self.job_directory(job)
+      File.join(sensemaker_data_folder, "job-#{job.id}")
+    end
+
+    def self.relative_job_directory(job)
+      File.join(sensemaker_relative_data_folder, "job-#{job.id}")
     end
 
     def self.report_ui_folder
