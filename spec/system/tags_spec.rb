@@ -142,6 +142,35 @@ describe "Tags" do
     expect(page).to have_link "Economy"
   end
 
+  scenario "Create with a tag not followed by a comma" do
+    create(:tag, name: "Drinking water")
+    login_as(create(:user))
+
+    visit new_debate_path
+    fill_in_new_debate_title with: "Title"
+    fill_in_ckeditor "Initial debate text", with: "Description"
+    check "I agree to the Privacy Policy and the Terms and conditions of use"
+    fill_in "Tags", with: "Taxes"
+    find_field("Tags").send_keys :tab
+
+    expect(page).to have_css ".item[data-value='Taxes']"
+
+    fill_in "Tags", with: "water"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Drinking water']"
+
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+
+    within(".tags") do
+      expect(page).to have_link count: 2
+      expect(page).to have_link "Taxes"
+      expect(page).to have_link "water"
+      expect(page).not_to have_link "Drinking water"
+    end
+  end
+
   scenario "Create with a suggested tag" do
     create(:tag, name: "Health")
     login_as(create(:user))
