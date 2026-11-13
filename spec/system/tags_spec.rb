@@ -130,6 +130,12 @@ describe "Tags" do
     login_as(create(:user))
 
     visit new_debate_path
+
+    expect(page).to have_css ".taggable-fields .help-text",
+                             text: "Enter the tags you would like to use, separated by commas (',')"
+    expect(page).not_to have_css ".taggable-fields input[placeholder]"
+    expect(find_field("Tags")["aria-describedby"]).to eq "debate_tag_list_help_text"
+
     fill_in "Debate title", with: "Title"
     fill_in "Initial debate text", with: "Description"
     fill_in "Tags", with: "Taxes, Economy"
@@ -312,6 +318,7 @@ describe "Tags" do
     visit new_debate_path
 
     expect(page).to have_field "Tags"
+    expect(find_field("Tags")["aria-describedby"]).to eq "debate_tag_list_help_text"
     expect(find("#debate_tag_list", visible: :all)["aria-hidden"]).to eq "true"
   end
 

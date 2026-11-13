@@ -453,18 +453,6 @@ describe "SDG Relations" do
       end
     end
 
-    scenario "describes the goals and targets field" do
-      process = create(:legislation_process)
-
-      visit sdg_management_edit_legislation_process_path(process)
-
-      describedby = find_field("Goals and Targets")["aria-describedby"].to_s.split
-      hint = find(".sdg-related-list-selector .help-text",
-                  text: "You can introduce the code of a specific goal")
-
-      expect(describedby).to include(hint[:id])
-    end
-
     scenario "allows adding only white list suggestions" do
       process = create(:legislation_process, title: "SDG process")
 

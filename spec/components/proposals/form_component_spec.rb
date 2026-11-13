@@ -32,7 +32,7 @@ describe Proposals::FormComponent do
 
       describedby = page.find("#proposal_tag_list")["aria-describedby"].to_s.split
 
-      expect(describedby).to include("tag-list-help-text")
+      expect(describedby).to include("proposal_tag_list_help_text")
       expect(describedby).not_to include("map-location-help-text")
     end
   end
