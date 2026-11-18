@@ -18,9 +18,34 @@
 
       input.setAttribute("aria-hidden", "true");
 
+      control.control_input.addEventListener(
+        "input",
+        App.ListField.create_item_from_mobile_comma.bind(control)
+      );
+
       App.ListField.sync_checkboxes(control, settings);
 
       return control;
+    },
+    create_item_from_mobile_comma: function(event) {
+      var value;
+
+      if (event.isComposing) {
+        return;
+      }
+
+      if (event.inputType === "insertFromPaste" || event.inputType === "insertFromDrop") {
+        return;
+      }
+
+      value = this.inputValue();
+
+      if (event.data !== "," || !value.endsWith(",")) {
+        return;
+      }
+
+      this.setTextboxValue(value.slice(0, -1));
+      this.createItem();
     },
     tom_select_settings: function($input, settings) {
       var suggestions = $input.data("suggestions-list");

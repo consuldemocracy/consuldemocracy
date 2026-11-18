@@ -72,6 +72,43 @@ describe "Tags" do
     expect(page).to have_content "Impuestos"
   end
 
+  scenario "Does not create a tag for a mid-text or composing comma" do
+    login_as(create(:user))
+
+    visit new_debate_path
+
+    execute_script(<<~JS, find_field("Tags"))
+      var input = arguments[0];
+
+      input.focus();
+      input.value = "wa,ter";
+      input.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        data: ",",
+        inputType: "insertText"
+      }));
+    JS
+
+    expect(page).not_to have_css ".taggable-fields .item"
+    expect(find_field("Tags").value).to eq "wa,ter"
+
+    execute_script(<<~JS, find_field("Tags"))
+      var input = arguments[0];
+
+      input.focus();
+      input.value = "water,";
+      input.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        data: ",",
+        inputType: "insertCompositionText",
+        isComposing: true
+      }));
+    JS
+
+    expect(page).not_to have_css ".taggable-fields .item"
+    expect(find_field("Tags").value).to eq "water,"
+  end
+
   scenario "Create with too many tags" do
     user = create(:user)
     login_as(user)
