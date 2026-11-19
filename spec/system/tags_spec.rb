@@ -325,6 +325,18 @@ describe "Tags" do
     expect(page).to have_unchecked_field "Education"
   end
 
+  scenario "Select a category tag with the Enter key without submitting" do
+    create(:tag, :category, name: "Education")
+
+    login_as(create(:user))
+    visit new_proposal_path
+
+    find_field("Education", visible: :all).send_keys :enter
+
+    expect(page).to have_css ".item[data-value='Education']"
+    expect(page).not_to have_content "errors prevented"
+  end
+
   context "Tag cloud" do
     scenario "Proposals" do
       create(:proposal, tag_list: "Medio Ambiente")
