@@ -105,13 +105,185 @@ describe "Tags" do
     expect(page).to have_link "Economy"
   end
 
+  scenario "Create with a suggested tag" do
+    create(:tag, name: "Health")
+    login_as(create(:user))
+
+    visit new_debate_path
+    fill_in_new_debate_title with: "Title"
+    fill_in_ckeditor "Initial debate text", with: "Description"
+    check "I agree to the Privacy Policy and the Terms and conditions of use"
+    fill_in "Tags", with: "Hea"
+
+    within(".ts-dropdown") { find("[data-value='Health']").click }
+
+    expect(page).to have_css ".item[data-value='Health']"
+
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+    expect(page).to have_link "Health"
+  end
+
+  scenario "Create the typed tag with Enter while suggestions are shown" do
+    create(:tag, name: "Drinking water")
+    login_as(create(:user))
+
+    visit new_debate_path
+    fill_in_new_debate_title with: "Title"
+    fill_in_ckeditor "Initial debate text", with: "Description"
+    check "I agree to the Privacy Policy and the Terms and conditions of use"
+    fill_in "Tags", with: "drink"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Drinking water']"
+
+    find_field("Tags").send_keys :enter
+
+    expect(page).to have_css ".taggable-fields .item", count: 1
+    expect(page).to have_css ".item[data-value='drink']"
+
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+
+    within(".tags") do
+      expect(page).to have_link count: 1
+      expect(page).to have_link "drink"
+    end
+  end
+
+  scenario "Create with a suggested tag chosen with the keyboard" do
+    create(:tag, name: "Drinking water")
+    login_as(create(:user))
+
+    visit new_debate_path
+    fill_in_new_debate_title with: "Title"
+    fill_in_ckeditor "Initial debate text", with: "Description"
+    check "I agree to the Privacy Policy and the Terms and conditions of use"
+    fill_in "Tags", with: "drink"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Drinking water']"
+
+    find_field("Tags").send_keys :down, :enter
+
+    expect(page).to have_css ".taggable-fields .item", count: 1
+    expect(page).to have_css ".item[data-value='Drinking water']"
+
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+
+    within(".tags") do
+      expect(page).to have_link count: 1
+      expect(page).to have_link "Drinking water"
+    end
+  end
+
+  scenario "Create reuses an existing tag regardless of case" do
+    create(:tag, name: "Drinking water")
+    login_as(create(:user))
+
+    visit new_debate_path
+    fill_in_new_debate_title with: "Title"
+    fill_in_ckeditor "Initial debate text", with: "Description"
+    check "I agree to the Privacy Policy and the Terms and conditions of use"
+    fill_in "Tags", with: "drinking water"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Drinking water']"
+    expect(page).not_to have_css ".ts-dropdown .create"
+
+    find_field("Tags").send_keys :enter
+
+    expect(page).to have_css ".taggable-fields .item", count: 1
+    expect(page).to have_css ".item[data-value='Drinking water']"
+
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+
+    within(".tags") do
+      expect(page).to have_link count: 1
+      expect(page).to have_link "Drinking water"
+    end
+  end
+
+  scenario "Update keeps tags with quotes, apostrophes and accents" do
+    debate = create(:debate, tag_list: ["Say \"hi\"", "It's fine", "Economía"])
+
+    login_as(debate.author)
+    visit edit_debate_path(debate)
+
+    expect(page).to have_css ".taggable-fields .item", count: 3
+
+    click_button "Save changes"
+
+    expect(page).to have_content "Debate updated successfully."
+
+    within(".tags") do
+      expect(page).to have_link count: 3
+      expect(page).to have_link "Say \"hi\""
+      expect(page).to have_link "It's fine"
+      expect(page).to have_link "Economía"
+    end
+  end
+
+  scenario "Renders tag chips as text even when the name looks like HTML" do
+    debate = create(:debate, tag_list: "Economy")
+    login_as(debate.author)
+    visit edit_debate_path(debate)
+
+    fill_in_tag_list "<b>bold</b>"
+
+    within(".taggable-fields") do
+      expect(page).to have_css ".item", text: "<b>bold</b>"
+      expect(page).not_to have_css ".item b"
+    end
+  end
+
+  scenario "Hides the original tags input from assistive technologies" do
+    login_as(create(:user))
+
+    visit new_debate_path
+
+    expect(page).to have_field "Tags"
+    expect(find("#debate_tag_list", visible: :all)["aria-hidden"]).to eq "true"
+  end
+
+  scenario "Tags field works after going back to the form" do
+    debate = create(:debate, tag_list: "Economy")
+
+    login_as(debate.author)
+    visit edit_debate_path(debate)
+    fill_in_tag_list "Taxes"
+    click_link "View debate"
+
+    expect(page).to have_css "h1", exact_text: debate.title
+
+    go_back
+
+    expect(page).to have_css ".taggable-fields .ts-wrapper", count: 1
+    expect(page).to have_css ".taggable-fields .item", count: 2
+    expect(find_field("Tags")["aria-labelledby"]).to eq find("label", exact_text: "Tags")[:id]
+
+    fill_in_tag_list "Schools"
+    click_button "Save changes"
+
+    expect(page).to have_content "Debate updated successfully."
+
+    within(".tags") do
+      expect(page).to have_link "Economy"
+      expect(page).to have_link "Taxes"
+      expect(page).to have_link "Schools"
+    end
+  end
+
   scenario "Update" do
     debate = create(:debate, tag_list: "Economía")
 
     login_as(debate.author)
     visit edit_debate_path(debate)
 
-    expect(page).to have_css ".taggable-fields span[data-val='Economía']"
+    expect(page).to have_css ".taggable-fields .item[data-value='Economía']"
 
     fill_in_tag_list "Hacienda"
     click_button "Save changes"
@@ -134,6 +306,23 @@ describe "Tags" do
 
     expect(page).to have_content "Debate updated successfully."
     expect(page).not_to have_content "Economía"
+  end
+
+  scenario "Category checkbox stays in sync with the tags field" do
+    create(:tag, :category, name: "Education")
+    create(:tag, :category, name: "Health")
+
+    login_as(create(:user))
+    visit new_proposal_path
+
+    fill_in_tag_list "Education"
+
+    expect(page).to have_checked_field "Education"
+    expect(page).to have_unchecked_field "Health"
+
+    remove_tag_list_tag "Education"
+
+    expect(page).to have_unchecked_field "Education"
   end
 
   context "Tag cloud" do

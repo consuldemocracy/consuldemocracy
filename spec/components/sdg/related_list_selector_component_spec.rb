@@ -34,6 +34,18 @@ describe SDG::RelatedListSelectorComponent do
     expect(page).to have_css ".help-section"
   end
 
+  it "associates the goals and targets field with its hint" do
+    render_inline component
+
+    hint = page.find(
+      ".sdg-related-list-selector .help-text",
+      text: "You can introduce the code of a specific goal"
+    )
+    describedby = page.find_field("Goals and Targets")["aria-describedby"].to_s.split
+
+    expect(describedby).to include(hint[:id])
+  end
+
   describe "#goals_and_targets" do
     it "return all goals and target with order" do
       create(:sdg_local_target, code: "1.1.1")
