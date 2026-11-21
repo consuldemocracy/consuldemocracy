@@ -69,6 +69,14 @@ describe Taggable::FieldsComponent do
       expect(page).to have_css "input[type='checkbox'][data-list-value='Health']"
     end
 
+    it "uses debate translations when rendering categories for debates" do
+      component = Taggable::FieldsComponent.new(form, i18n_namespace: "debates.form")
+
+      render_inline component
+
+      expect(page).to have_content "Tag this debate. You can choose from proposed categories or add your own"
+    end
+
     it "pre-checks categories already in the tag list" do
       proposal = create(:proposal, tag_list: "Education")
       form = ConsulFormBuilder.new(:proposal, proposal, ApplicationController.new.view_context, {})

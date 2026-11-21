@@ -126,6 +126,25 @@ describe "Tags" do
     expect(page).to have_content "tags must be less than or equal to 6"
   end
 
+  scenario "Keep categories after a validation error" do
+    create(:tag, :category, name: "Education")
+    create(:tag, :category, name: "Health")
+    login_as(create(:user))
+
+    visit new_debate_path
+    fill_in_ckeditor "Initial debate text", with: "A description with enough characters"
+    check "debate_terms_of_service"
+    find("label", exact_text: "Education").click
+    click_button "Start a debate"
+
+    expect(page).to have_content error_message
+    expect(page).to have_checked_field "Education"
+    expect(page).to have_unchecked_field "Health"
+    expect(page).to have_css ".taggable-fields .item[data-value='Education']", text: "Education"
+
+    expect(find("#debate_tag_list", visible: :all).value.split(",")).to match_array(["Education"])
+  end
+
   scenario "Create without JavaScript", :no_js do
     login_as(create(:user))
 
@@ -351,22 +370,32 @@ describe "Tags" do
   end
 
   scenario "Update" do
-    debate = create(:debate, tag_list: "Economía")
+    create(:tag, :category, name: "Education")
+    create(:tag, :category, name: "Health")
+    debate = create(:debate, tag_list: "Economy, Education")
 
     login_as(debate.author)
     visit edit_debate_path(debate)
 
-    expect(page).to have_css ".taggable-fields .item[data-value='Economía']"
+    expect(page).to have_css ".taggable-fields .item[data-value='Economy']"
+    expect(page).to have_checked_field "Education"
+    expect(page).to have_unchecked_field "Health"
 
-    fill_in_tag_list "Hacienda"
+    find("label", exact_text: "Education").click
+    find("label", exact_text: "Health").click
+    fill_in_tag_list "Taxes"
     click_button "Save changes"
 
     expect(page).to have_content "Debate updated successfully."
+
     within(".tags") do
-      expect(page).to have_link "Economía"
-      expect(page).to have_link "Hacienda"
+      expect(page).to have_link "Economy"
+      expect(page).to have_link "Taxes"
+      expect(page).to have_link "Health"
+      expect(page).not_to have_link "Education"
     end
   end
+
 
   scenario "Delete" do
     debate = create(:debate, tag_list: "Economía")
@@ -386,7 +415,7 @@ describe "Tags" do
     create(:tag, :category, name: "Health")
 
     login_as(create(:user))
-    visit new_proposal_path
+    visit new_debate_path
 
     fill_in_tag_list "Education"
 
@@ -402,7 +431,7 @@ describe "Tags" do
     create(:tag, :category, name: "Education")
 
     login_as(create(:user))
-    visit new_proposal_path
+    visit new_debate_path
 
     find_field("Education", visible: :all).send_keys :enter
 

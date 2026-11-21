@@ -69,6 +69,27 @@ describe "Tags" do
     expect(page).to have_content "Impuestos"
   end
 
+  scenario "Create with category tags" do
+    create(:tag, :category, name: "Education")
+    create(:tag, :category, name: "Health")
+
+    login_as(create(:user))
+    visit new_debate_path
+    fill_in_new_debate_title with: "Schools open late"
+    fill_in_ckeditor "Initial debate text", with: "A description with enough characters"
+    check "debate_terms_of_service"
+
+    find("label", exact_text: "Education").click
+    click_button "Start a debate"
+
+    expect(page).to have_content "Debate created successfully."
+
+    within ".tags" do
+      expect(page).to have_content "Education"
+      expect(page).not_to have_content "Health"
+    end
+  end
+
   scenario "Create with too many tags" do
     user = create(:user)
     login_as(user)
