@@ -126,7 +126,7 @@ describe "Tags" do
     expect(page).to have_content "tags must be less than or equal to 6"
   end
 
-  scenario "Keep categories after a validation error" do
+  scenario "Keeps tags and categories after a validation error" do
     create(:tag, :category, name: "Education")
     create(:tag, :category, name: "Health")
     login_as(create(:user))
@@ -135,14 +135,25 @@ describe "Tags" do
     fill_in_ckeditor "Initial debate text", with: "A description with enough characters"
     check "debate_terms_of_service"
     find("label", exact_text: "Education").click
+    fill_in_tag_list "Schools, Benches, Parks"
+
     click_button "Start a debate"
 
     expect(page).to have_content error_message
     expect(page).to have_checked_field "Education"
     expect(page).to have_unchecked_field "Health"
-    expect(page).to have_css ".taggable-fields .item[data-value='Education']", text: "Education"
 
-    expect(find("#debate_tag_list", visible: :all).value.split(",")).to match_array(["Education"])
+    within(".taggable-fields") do
+      expect(page).to have_css ".item", count: 4
+      expect(page).to have_css ".item[data-value='Education']", text: "Education"
+      expect(page).to have_css ".item[data-value='Schools']", text: "Schools"
+      expect(page).to have_css ".item[data-value='Benches']", text: "Benches"
+      expect(page).to have_css ".item[data-value='Parks']", text: "Parks"
+    end
+
+    expect(find("#debate_tag_list", visible: :all).value.split(",")).to match_array(
+      ["Education", "Schools", "Benches", "Parks"]
+    )
   end
 
   scenario "Create without JavaScript", :no_js do
@@ -194,6 +205,29 @@ describe "Tags" do
       expect(page).to have_link "water"
       expect(page).not_to have_link "Drinking water"
     end
+  end
+
+  scenario "Preloads suggestions and finds tags by substring, accent and words" do
+    create(:debate, tag_list: "Agua potable, Educación")
+    login_as(create(:user))
+
+    visit new_debate_path
+
+    tag_list = find("#debate_tag_list", visible: :all)
+
+    expect(JSON.parse(tag_list["data-suggestions-list"])).to include("Agua potable", "Educación")
+
+    fill_in "Tags", with: "table"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Agua potable']"
+
+    fill_in "Tags", with: "educacion"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Educación']"
+
+    fill_in "Tags", with: "agua pot"
+
+    expect(page).to have_css ".ts-dropdown [data-value='Agua potable']"
   end
 
   scenario "Create with a suggested tag" do
@@ -341,11 +375,12 @@ describe "Tags" do
     expect(find("#debate_tag_list", visible: :all)["aria-hidden"]).to eq "true"
   end
 
-  scenario "Tags field works after going back to the form" do
+  scenario "Keeps edited tags when moving back and forward" do
     debate = create(:debate, tag_list: "Economy")
 
     login_as(debate.author)
     visit edit_debate_path(debate)
+    remove_tag_list_tag "Economy"
     fill_in_tag_list "Taxes"
     click_link "View debate"
 
@@ -354,8 +389,21 @@ describe "Tags" do
     go_back
 
     expect(page).to have_css ".taggable-fields .ts-wrapper", count: 1
-    expect(page).to have_css ".taggable-fields .item", count: 2
     expect(find_field("Tags")["aria-labelledby"]).to eq find("label", exact_text: "Tags")[:id]
+    expect(page).to have_css ".taggable-fields .item", count: 1
+    expect(page).to have_css ".item[data-value='Taxes']"
+    expect(page).not_to have_css ".item[data-value='Economy']"
+
+    go_forward
+
+    expect(page).to have_css "h1", exact_text: debate.title
+
+    go_back
+
+    expect(page).to have_css ".taggable-fields .ts-wrapper", count: 1
+    expect(page).to have_css ".taggable-fields .item", count: 1
+    expect(page).to have_css ".item[data-value='Taxes']"
+    expect(page).not_to have_css ".item[data-value='Economy']"
 
     fill_in_tag_list "Schools"
     click_button "Save changes"
@@ -363,9 +411,9 @@ describe "Tags" do
     expect(page).to have_content "Debate updated successfully."
 
     within(".tags") do
-      expect(page).to have_link "Economy"
       expect(page).to have_link "Taxes"
       expect(page).to have_link "Schools"
+      expect(page).not_to have_link "Economy"
     end
   end
 
@@ -395,7 +443,6 @@ describe "Tags" do
       expect(page).not_to have_link "Education"
     end
   end
-
 
   scenario "Delete" do
     debate = create(:debate, tag_list: "Economía")
