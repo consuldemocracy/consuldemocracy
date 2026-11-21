@@ -22,7 +22,23 @@ describe Taggable::FieldsComponent do
       expect(page).to have_css "#category_tags"
       expect(page).to have_css "input[type='checkbox'][data-list-value='Education']", count: 1
       expect(page).to have_css "label", text: "Education"
-      expect(page).to have_content "Categories"
+      expect(page).to have_css "legend", text: "Categories and tags"
+    end
+
+    it "renders categories before the custom tags field" do
+      component = Taggable::FieldsComponent.new(
+        form,
+        categories: Tag.where(name: "Education"),
+        i18n_namespace: "proposals.form"
+      )
+
+      render_inline component
+
+      page.find(:fieldset, "Categories and tags") do |fieldset|
+        expect(fieldset).to have_css "#tag-list-help-text ~ #category_tags"
+        expect(fieldset).to have_css "#category_tags > legend.show-for-sr", exact_text: "Categories"
+        expect(fieldset).to have_css "#category_tags ~ label.show-for-sr", exact_text: "Tags"
+      end
     end
 
     it "does not render category checkboxes when categories are empty" do
@@ -35,8 +51,12 @@ describe Taggable::FieldsComponent do
       render_inline component
 
       expect(page).not_to have_css "#category_tags"
-      expect(page).to have_css "label", text: "Tags"
-      expect(page).to have_content "Tag this debate."
+      expect(page).not_to have_content "Categories"
+      expect(page).not_to have_css "fieldset"
+      expect(page).to have_css "div.taggable-fields"
+      expect(page).to have_css "label:not(.show-for-sr)", exact_text: "Tags"
+      expect(page).not_to have_css "#tag-list-help-text"
+      expect(page).to have_content "Enter the tags you would like to use, separated by commas (',')"
     end
 
     it "defaults categories to Tag.category when omitted" do
@@ -106,20 +126,6 @@ describe Taggable::FieldsComponent do
 
     expect(page).to have_css "input[type='checkbox'][data-list-value='Custom category']"
     expect(page).to have_css "label", text: "Custom category"
-  end
-
-  it "uses labels from the given i18n namespace" do
-    component = Taggable::FieldsComponent.new(
-      form,
-      categories: ["Health"],
-      i18n_namespace: "proposals.form",
-      autocomplete: false
-    )
-
-    render_inline component
-
-    expect(page).to have_css "label", text: "Tags"
-    expect(page).to have_content "Categories"
   end
 
   it "shows how to enter tags in a hint instead of a placeholder" do

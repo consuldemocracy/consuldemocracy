@@ -75,7 +75,6 @@
                 <%= label_tag checkbox_id, tag.name %>
               <% end %>
             </div>
-            <br>
           <% end %>
           <%= f.text_field :valuation_tag_list,
                            value: @investment.valuation_tag_list.sort.join(","),
