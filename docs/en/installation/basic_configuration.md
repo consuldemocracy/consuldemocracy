@@ -33,7 +33,7 @@ In the admin area, on the side navigation menu, click on "Settings" to open a su
 
 ## Categories of proposals
 
-When users create proposals on the platform, a few general categories are suggested to help organize the proposals. To define these categories, on the side navigation menu you can click on "Settings" and then click on "Proposals topics". At the top you can find a form where you can write the name of a topic and create it with the button below it.
+When users create proposals on the platform, a few general categories are suggested to help organize the proposals. To define these categories, on the side navigation menu you can click on "Settings" and then click on "Categories". At the top you can find a form where you can write the name of a category and create it with the button below it.
 
 ## Definition of geozones
 
