@@ -1,0 +1,44 @@
+.proposal-feedback {
+  background: $highlight;
+  border: 1px solid $border;
+  margin-bottom: $line-height;
+  padding: $line-height;
+
+  h2 {
+    color: $brand;
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+  }
+
+  .button {
+    margin-bottom: 0;
+  }
+
+  .is-loading {
+    @include has-fa-icon(spinner, solid);
+
+    &::before {
+      animation: fa-spin 2s infinite linear;
+    }
+  }
+
+  .proposal-feedback-results {
+
+    > :first-child {
+      margin-top: $line-height;
+    }
+
+    > .error {
+      display: block;
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+
+  ul {
+    margin-bottom: 0;
+  }
+}

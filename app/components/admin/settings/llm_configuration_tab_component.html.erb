@@ -6,3 +6,8 @@
   <%= render Admin::Settings::RowComponent.new("llm.use_llm_for_translations", type: :feature, tab: tab, disabled: feature_disabled?) %>
   <%= render Admin::Settings::RowComponent.new("llm.use_ai_image_suggestions", type: :feature, tab: tab, disabled: image_suggestions_disabled?) %>
 <% end %>
+
+<%= render Admin::Settings::TableComponent.new(setting_name: "llm_proposal_feedback_features_name") do %>
+  <%= render Admin::Settings::RowComponent.new("llm.use_ai_proposal_feedback", type: :feature, tab: tab, disabled: feature_disabled?) %>
+  <%= render Admin::Settings::RowComponent.new("llm.proposal_feedback_criteria", tab: tab) %>
+<% end %>

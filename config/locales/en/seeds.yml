@@ -19,6 +19,12 @@ en:
       official_level_3_name: Official position 3
       official_level_4_name: Official position 4
       official_level_5_name: Official position 5
+      proposal_feedback_criteria: |-
+        - Title is brief and descriptive: it can be understood without reading the rest of the proposal.
+        - Summary says what is proposed: in a few words, without repeating the full text.
+        - Problem and proposed action are clearly stated: it is clear what is being asked for; technical details a citizen cannot be expected to know are not required.
+        - Text is clear and concise: well-constructed sentences that get to the point.
+        - Nothing is written in capital letters: neither the title nor whole sentences.
     geozones:
       north_district: North District
       west_district: West District
