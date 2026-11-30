@@ -331,6 +331,17 @@ en:
       map_location_instructions: "Navigate the map to the location and place the marker."
       map_marker_coordinates: "Latitude: %{latitude}. Longitude: %{longitude}"
       map_remove_marker: "Remove map marker"
+    feedback:
+      intro: "Want to improve this proposal before submitting it?"
+      get_feedback: "Get feedback"
+      refresh_feedback: "Refresh feedback"
+      results_title: "Evaluation against criteria"
+      errors:
+        blank_draft: "Fill in the title, summary or text to get feedback."
+        invalid_response: "The feedback could not be generated. Please try again."
+        llm_not_configured: "LLM is not properly configured. Please contact an administrator."
+        rate_limit_exceeded: "Please wait a few minutes before requesting new feedback."
+        request_failed: "Sorry, the feedback could not be generated right now. Please try again later."
     index:
       featured_proposals: Featured
       orders:

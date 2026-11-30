@@ -252,3 +252,7 @@ es:
       model_description: "El modelo LLM a usar."
       use_ai_image_suggestions: "Sugerencias de Imágenes con IA"
       use_ai_image_suggestions_description: "Permitir a los usuarios usar IA para sugerir imágenes de Pexels, en lugar de subir las suyas propias."
+      use_ai_proposal_feedback: "Sugerencias de Propuestas con IA"
+      use_ai_proposal_feedback_description: "Permitir a los usuarios obtener sugerencias de IA sobre cómo mejorar sus propuestas antes de enviarlas."
+      proposal_feedback_criteria: "Criterios de Sugerencias de Propuestas"
+      proposal_feedback_criteria_description: "Criterios que usa la IA para evaluar las propuestas y sugerir mejoras."
