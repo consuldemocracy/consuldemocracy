@@ -80,7 +80,7 @@ hu:
         submit_button: Módosítások mentése
       show_link: Vita megtekintése
     form:
-      tags_instructions: Címkézd fel ezt a vitát.
+      tags_instructions: "Címkézd fel ezt a vitát."
       tags_placeholder: "Add meg a használni kívánt címkéket vesszővel elválasztva (',')"
     index:
       featured_debates: Kiemelt
