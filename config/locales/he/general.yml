@@ -84,7 +84,7 @@ he:
         submit_button: שמירת שינויים
       show_link: צפייה בדיון
     form:
-      tags_instructions: סמן דיון זה.
+      tags_instructions: "סמן דיון זה."
       tags_placeholder: "נא לרשום את כל התגיות שברצונך להשתמש בהן, עם פסיק (',') מפריד ביניהן"
     index:
       featured_debates: מומלצים
