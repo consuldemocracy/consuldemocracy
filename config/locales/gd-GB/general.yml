@@ -89,7 +89,7 @@ gd:
         submit_button: Sàbhail na dh’atharraich thu
       show_link: Faic an deasbad
     form:
-      tags_instructions: Tagaich an deasbad seo.
+      tags_instructions: "Tagaich an deasbad seo."
       tags_placeholder: "Cuir a-steach am facal-faire a bu toigh leat cleachdadh, air an dealachadh le cromagan (',')"
     index:
       featured_debates: Ga bhrosnachadh
