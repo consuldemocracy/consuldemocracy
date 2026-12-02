@@ -80,7 +80,7 @@ it:
         submit_button: Salva modifiche
       show_link: Vedi il dibattito
     form:
-      tags_instructions: Etichetta questo dibatto.
+      tags_instructions: "Etichetta questo dibatto."
       tags_placeholder: "Inserisci i tag che desideri utilizzare, separati da virgole (',')"
     index:
       featured_debates: In primo piano
