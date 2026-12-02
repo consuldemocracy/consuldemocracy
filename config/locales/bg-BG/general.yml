@@ -79,7 +79,7 @@ bg:
         submit_button: Запазване на промени
       show_link: Преглед на дебат
     form:
-      tags_instructions: Маркирайте с таг този дебат.
+      tags_instructions: "Маркирайте с таг този дебат."
       tags_placeholder: "Въведете таговете, които искате да използвате, разделени със запетаи (',')"
     index:
       featured_debates: Представени
