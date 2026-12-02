@@ -80,7 +80,7 @@ gl:
         submit_button: Gardar so cambios
       show_link: Ver debate
     form:
-      tags_instructions: Etiqueta este debate.
+      tags_instructions: "Etiqueta este debate."
       tags_label: Etiquetas
       tags_placeholder: "Escribe as etiquetas que desexes separadas por unha coma (',')"
     index:
