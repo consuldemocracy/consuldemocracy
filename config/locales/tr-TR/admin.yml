@@ -737,7 +737,7 @@ tr:
       admin: Yönetici menüsü
       banner: Afişler
       proposals: Önergeler
-      proposals_topics: Önerge konuları
+      proposals_topics: Öneri konuları
       budgets: Katılımcı bütçeler
       geozones: Coğrafi bölgeler
       locales: Diller
@@ -1558,10 +1558,10 @@ tr:
     tags:
       create: Konu oluştur
       index:
-        add_tag: Yeni bir önerge konusu ekle
-        title: Önerge konuları
+        add_tag: Yeni bir öneri konusu ekle
+        title: Öneri konuları
         topic: Konu
-        help: "Bir kullanıcı bir önerge oluşturduğunda, aşağıdaki konular varsayılan etiketler olarak önerilir."
+        help: "Bir kullanıcı bir öneri oluşturduğunda, aşağıdaki konular varsayılan etiketler olarak önerilir."
     users:
       columns:
         id: Kimlik
