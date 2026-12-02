@@ -80,7 +80,7 @@ nl:
         submit_button: Bewaar wijzigingen
       show_link: Debat bekijken
     form:
-      tags_instructions: Voeg labels toe.
+      tags_instructions: "Voeg termen toe."
       tags_placeholder: "Voeg de gewenste labels toe, gescheiden door een komma (',')"
     index:
       featured_debates: Uitgelicht
