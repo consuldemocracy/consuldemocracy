@@ -77,7 +77,7 @@ tr:
         subtitle: "%{heading} (%{price})"
         subtitle_without_price: "%{heading}"
         tag_category_label: "Kategoriler"
-        tags_instructions: "Bu önergeyi etiketleyin. Önerge kategorileri arasından seçim yapabilir ya da yeni bir kategori ekleyebilirsiniz"
+        tags_instructions: "Bu öneriyi etiketleyin. Öneri kategorileri arasından seçim yapabilir veya yeni bir kategori ekleyebilirsiniz"
         tags_label: Etiketler
         tags_placeholder: "Kullanmak istediğiniz etiketleri virgül (',') ile ayırarak yazın"
       index:
