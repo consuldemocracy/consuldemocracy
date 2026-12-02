@@ -76,7 +76,7 @@ ka:
         submit_button: ცვლილებების შენახვა
       show_link: დებატის ნახვა
     form:
-      tags_instructions: დებატის მონიშვნა.
+      tags_instructions: "დებატის მონიშვნა."
       tags_placeholder: "შეიყვანეთ ის ტეგები, რომელთა გამოყენებაც გსურთ, გამოყავით ისინი მძიმით (',')"
     index:
       featured_debates: გამორჩეული
