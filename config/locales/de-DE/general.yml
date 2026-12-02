@@ -79,7 +79,7 @@ de:
         submit_button: Änderungen speichern
       show_link: Diskussion anzeigen
     form:
-      tags_instructions: Diskussion markieren.
+      tags_instructions: "Diskussion markieren."
       tags_placeholder: "Trennen Sie die Tags mit einem Komma (',')"
     index:
       featured_debates: Hervorgehoben
