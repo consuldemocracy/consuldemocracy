@@ -80,7 +80,7 @@ fr:
         submit_button: Sauvegarder des changements
       show_link: Voir le débat
     form:
-      tags_instructions: Étiquetter ce débat
+      tags_instructions: "Étiquetter ce débat"
       tags_placeholder: "Entrez les étiquettes que vous voudriez utiliser, séparer par des virgules (',')"
     index:
       featured_debates: Mis en avant
