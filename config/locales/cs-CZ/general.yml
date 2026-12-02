@@ -90,7 +90,7 @@ cs:
         submit_button: Uložit změny
       show_link: Zobrazit debatu
     form:
-      tags_instructions: Oštítkujte tuto debatu.
+      tags_instructions: "Oštítkujte tuto debatu."
       tags_placeholder: "Zadejte štítky, které chcete používat, oddělené čárkami (',')"
     index:
       featured_debates: Doporučené
