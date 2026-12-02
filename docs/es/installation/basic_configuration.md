@@ -33,7 +33,7 @@ En el menú de navegación del área de administración, pincha en "Configuraci�
 
 ## Categorías de las propuestas
 
-Cuando los usuarios crean propuestas en la plataforma, se sugieren unas categorías generales para ayudar a organizar las propuestas. Para definir estas categorías, en el menú de navegación del área de administración pincha en "Configuración" y a continuación en "Temas de propuestas". En la parte superior encontrarás un formulario en el que puedes escribir el nombre de un tema y crearlo con el botón que aparece a continuación.
+Cuando los usuarios crean propuestas en la plataforma, se sugieren unas categorías generales para ayudar a organizar las propuestas. Para definir estas categorías, en el menú de navegación del área de administración pincha en "Configuración" y a continuación en "Categorías". En la parte superior encontrarás un formulario en el que puedes escribir el nombre de una categoría y crearla con el botón que aparece a continuación.
 
 ## Definición de geozonas
 
