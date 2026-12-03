@@ -124,7 +124,7 @@ GEM
       parser (>= 2.4)
       smart_properties
     bigdecimal (3.3.1)
-    bindata (2.5.1)
+    bindata (3.0.1)
     bindex (0.8.1)
     bing_translator (6.2.0)
       json
@@ -185,14 +185,14 @@ GEM
       execjs
     coffee-script-source (1.12.2)
     concurrent-ruby (1.3.8)
-    connection_pool (3.0.2)
+    connection_pool (3.0.3)
     cookiejar (0.3.4)
     crass (1.0.8)
     csv (3.3.6)
     daemons (1.4.1)
     dalli (5.0.5)
       logger
-    date (3.5.1)
+    date (3.6.0)
     debug (1.11.1)
       irb (~> 1.10)
       reline (>= 0.3.8)
@@ -229,8 +229,6 @@ GEM
       htmlentities (~> 4.3)
       launchy (>= 2.1, < 4.0)
       mail (~> 2.7)
-    email_validator (2.2.4)
-      activemodel
     erb (6.0.7)
     erb_lint (0.9.0)
       activesupport
@@ -255,15 +253,15 @@ GEM
       railties (>= 6.1.0)
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.14.3)
-      faraday-net_http (>= 2.0, < 3.5)
+    faraday (2.15.1)
+      faraday-net_http (>= 2.0, < 3.6)
       json
       logger
-    faraday-follow_redirects (0.3.0)
+    faraday-follow_redirects (0.5.0)
       faraday (>= 1, < 3)
     faraday-multipart (1.2.0)
       multipart-post (~> 2.0)
-    faraday-net_http (3.4.4)
+    faraday-net_http (3.5.0)
       net-http (~> 0.5)
     faraday-retry (2.4.0)
       faraday (~> 2.0)
@@ -349,8 +347,8 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    json (2.21.2)
-    json-jwt (1.16.7)
+    json (3.2.0)
+    json-jwt (1.17.2)
       activesupport (>= 4.2)
       aes_key_wrap
       base64
@@ -429,20 +427,21 @@ GEM
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
     mutex_m (0.3.0)
-    net-http (0.9.1)
+    net-http (0.10.0)
+      net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
-    net-imap (0.6.6)
+    net-imap (0.6.8)
       date
       net-protocol
     net-pop (0.1.2)
       net-protocol
-    net-protocol (0.2.2)
+    net-protocol (0.4.0)
       timeout
     net-scp (4.1.0)
       net-ssh (>= 2.6.5, < 8.0.0)
     net-sftp (4.0.0)
       net-ssh (>= 5.0.0, < 8.0.0)
-    net-smtp (0.5.1)
+    net-smtp (0.5.2)
       net-protocol
     net-ssh (7.3.3)
     nio4r (2.7.5)
@@ -506,13 +505,13 @@ GEM
       cgi
       omniauth-oauth (~> 1.2)
       rack
-    omniauth_openid_connect (0.8.0)
+    omniauth_openid_connect (0.8.1)
       omniauth (>= 1.9, < 3)
       openid_connect (~> 2.2)
-    openid_connect (2.3.1)
+      ostruct (~> 0.6.3)
+    openid_connect (2.5.0)
       activemodel
       attr_required (>= 1.0.0)
-      email_validator
       faraday (~> 2.0)
       faraday-follow_redirects
       json-jwt (>= 1.16)
@@ -577,10 +576,10 @@ GEM
     puma (7.2.1)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-accept (0.4.5)
       rack (>= 0.4)
-    rack-oauth2 (2.2.1)
+    rack-oauth2 (2.3.0)
       activesupport
       attr_required
       faraday (~> 2.0)
@@ -933,7 +932,7 @@ DEPENDENCIES
   omniauth-rails_csrf_protection (~> 2.0.1)
   omniauth-saml (~> 2.2.5)
   omniauth-twitter (~> 1.5.0)
-  omniauth_openid_connect (~> 0.8.0)
+  omniauth_openid_connect (~> 0.8.1)
   paranoia (~> 3.1.0)
   pdf-reader (~> 2.16.0)
   pexels (~> 0.5.0)
