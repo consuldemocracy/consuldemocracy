@@ -1360,6 +1360,7 @@ es:
       remote_census_general_name: Datos Generales
       remote_census_request_name: Datos Petición
       remote_census_response_name: Datos Respuesta
+      llm_proposal_feedback_features_name: Funcionalidad de sugerencias de propuestas
       setting: Funcionalidad
       setting_name: Configuración
       setting_value: Valor

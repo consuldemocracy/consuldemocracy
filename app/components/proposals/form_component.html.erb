@@ -26,6 +26,8 @@
                                         class: "html-area" %>
       </div>
     <% end %>
+
+    <%= render Proposals::FeedbackComponent.new(proposal.class.name) %>
   </fieldset>
 
   <%= f.invisible_captcha :subtitle %>

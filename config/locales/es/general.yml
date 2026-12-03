@@ -332,6 +332,17 @@ es:
       map_location_instructions: "Navega por el mapa hasta la ubicación y coloca el marcador."
       map_marker_coordinates: "Latitud: %{latitude}. Longitud: %{longitude}"
       map_remove_marker: "Eliminar el marcador"
+    feedback:
+      intro: "¿Quieres mejorar esta propuesta antes de enviarla?"
+      get_feedback: "Obtener sugerencias"
+      refresh_feedback: "Actualizar sugerencias"
+      results_title: "Evaluación según los criterios"
+      errors:
+        blank_draft: "Rellena el título, el resumen o el texto para obtener sugerencias."
+        invalid_response: "No se han podido generar las sugerencias. Por favor, inténtalo de nuevo."
+        llm_not_configured: "El LLM no está configurado correctamente. Por favor, contacta con un administrador."
+        rate_limit_exceeded: "Por favor, espera unos minutos antes de solicitar nuevas sugerencias."
+        request_failed: "Lo sentimos, ahora mismo no se han podido generar las sugerencias. Por favor, inténtalo más tarde."
     index:
       featured_proposals: Destacadas
       orders:
