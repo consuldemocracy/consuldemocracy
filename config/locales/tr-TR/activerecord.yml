@@ -463,6 +463,7 @@ tr:
         title: Yanıt
         description: Açıklama
         allow_custom_text: "Özel yazı kullanılabilsin"
+        given_order: Sıralama
       poll/question/option/translation:
         title: Yanıt
         description: "Açıklama (isteğe bağlı)"
