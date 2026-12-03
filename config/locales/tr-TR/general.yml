@@ -80,7 +80,8 @@ tr:
         submit_button: Değişiklikleri kaydet
       show_link: Tartışmayı göster
     form:
-      tags_instructions: "Bu tartışmayı etiketle."
+      tag_category_label: "Kategoriler"
+      tags_instructions: "Bu tartışmayı etiketleyin. Tartışma kategorileri arasından seçim yapabilir ya da yeni bir kategori ekleyebilirsiniz"
       tags_label: Etiketler
       tags_placeholder: "Kullanmak istediğiniz etiketleri virgül (',') ile ayırarak yazın"
     index:
@@ -768,6 +769,7 @@ tr:
         zero: "0 dil kullanılıyor"
         one: "1 dil kullanılıyor"
         other: "%{count} dil kullanılıyor"
+    categories_and_tags_label: "Kategoriler ve etiketler"
     optional: "İsteğe bağlı alanlar"
     required: "Zorunlu alanlar"
     comments:
