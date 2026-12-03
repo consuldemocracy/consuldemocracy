@@ -1,12 +1,145 @@
 require "rails_helper"
 
 describe Api::ProposalsController do
+  let(:client) { create(:api_client) }
+  let(:token) { create(:api_token, client: client) }
+
+  def token_headers
+    { "Authorization" => "Bearer #{token.plain_token}" }
+  end
+
+  def user_headers(external_user_id = "12345", **extra)
+    token_headers.merge("X-Client-User" => external_user_id).merge(extra)
+  end
+
+  def valid_proposal_params
+    {
+      title: "A great idea",
+      summary: "It is a great idea",
+      description: "Because I said so",
+      responsible_name: "John Snow",
+      terms_of_service: "1"
+    }
+  end
+
+  describe "authentication" do
+    it "rejects requests without a token" do
+      get "/api/proposals", as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body["error"]).to be_present
+    end
+
+    it "rejects requests with an unknown token" do
+      get "/api/proposals", headers: { "Authorization" => "Bearer not-a-real-token" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "rejects revoked tokens" do
+      token.update!(revoked_at: Time.current)
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "rejects expired tokens" do
+      token.update!(expires_at: 1.hour.ago)
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "keeps tokens inside the tenant that stored them" do
+      tenant = create(:tenant)
+      Tenant.switch(tenant.schema) { Setting["feature.proposals"] = true }
+      foreign_token = Tenant.switch(tenant.schema) { create(:api_token).plain_token }
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+
+      host! tenant.host
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+
+      get "/api/proposals", headers: { "Authorization" => "Bearer #{foreign_token}" }, as: :json
+
+      expect(response).to have_http_status(:ok)
+
+      host! "www.example.com"
+      get "/api/proposals", headers: { "Authorization" => "Bearer #{foreign_token}" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "does not authenticate a web session" do
+      sign_in create(:user, :level_three)
+
+      expect do
+        post "/api/proposals", params: { proposal: valid_proposal_params }, as: :json
+      end.not_to change(Proposal, :count)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "does not authenticate an HTML form session" do
+      sign_in create(:user, :level_three)
+
+      expect do
+        post "/api/proposals", params: { proposal: valid_proposal_params }
+      end.not_to change(Proposal, :count)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.media_type).to eq "application/json"
+      expect(response.body).not_to include("<html")
+    end
+
+    it "does not register a support from a web session" do
+      proposal = create(:proposal)
+      sign_in create(:user, :level_three)
+
+      expect do
+        post "/api/proposals/#{proposal.id}/vote"
+      end.not_to change { proposal.reload.cached_votes_up }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.media_type).to eq "application/json"
+    end
+
+    it "does not let the web session replace the token user" do
+      web_user = create(:user, :level_three)
+      sign_in web_user
+
+      post "/api/proposals", headers: user_headers,
+                             params: { proposal: valid_proposal_params }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Proposal.find(response.parsed_body["id"]).author).not_to eq web_user
+      expect(Proposal.find(response.parsed_body["id"]).author.external_api_user_id).to eq "12345"
+    end
+  end
+
   describe "GET index" do
+    it "creates the identified user" do
+      get "/api/proposals", headers: user_headers("external-citizen-99"), as: :json
+
+      user = User.find_by!(api_client: client, external_api_user_id: "external-citizen-99")
+      expect(response).to have_http_status(:ok)
+      expect(user.username).to be_present
+      expect(user.username).not_to include("external-citizen-99")
+      expect(user.email).to be(nil)
+      expect(user.erased?).to be false
+    end
+
     it "lists all proposals" do
       titles = ["API for me!", "API for you!", "API for everyone!"]
       titles.each { |title| create(:proposal, title: title) }
 
-      get "/api/proposals", as: :json
+      get "/api/proposals", headers: token_headers, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.count).to eq 3
@@ -17,7 +150,8 @@ describe Api::ProposalsController do
   describe "GET show" do
     it "shows proposals" do
       proposal = create(:proposal)
-      get "/api/proposals/#{proposal.id}", as: :json
+
+      get "/api/proposals/#{proposal.id}", headers: token_headers, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["id"]).to be_present
@@ -25,88 +159,321 @@ describe Api::ProposalsController do
     end
   end
 
-  describe "POST create" do
-    it "creates valid proposals" do
-      sign_in(create(:user, document_number: "13572468A"))
+  describe "read-only clients" do
+    let(:client) { create(:api_client, scope: Api::Client::SCOPE_READ_ONLY) }
 
-      post "/api/proposals", as: :json, params: {
-        proposal: {
-          title: "I'm responsible",
-          summary: "I have a document number",
-          description: "But you won't see my document number",
-          terms_of_service: "1"
-        }
-      }
+    it "forbids creating proposals" do
+      post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
 
-      expect(response).to have_http_status(:created)
-      expect(response.parsed_body["id"]).to be_present
-      expect(response.parsed_body["title"]).to eq "I'm responsible"
+      expect(response).to have_http_status(:forbidden)
     end
 
-    it "rejects invalid proposals" do
-      sign_in(create(:user, document_number: "13572468A"))
+    it "forbids voting" do
+      proposal = create(:proposal)
 
-      post "/api/proposals", as: :json, params: { proposal: { title: "" }}
+      post "/api/proposals/#{proposal.id}/vote", headers: user_headers, as: :json
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["errors"]["title"]).to include "can't be blank"
+      expect(response).to have_http_status(:forbidden)
     end
 
-    it "rejects invalid nested translations using the attribute names" do
-      sign_in(create(:user, document_number: "13572468A"))
+    it "does not create users" do
+      get "/api/proposals", headers: user_headers, as: :json
 
-      post "/api/proposals", as: :json, params: {
-        proposal: {
-          translations_attributes: {
-            "0" => { locale: "en", title: "", summary: "" }
-          },
-          terms_of_service: "1"
-        }
-      }
+      expect(User.where(api_client: client)).to be_empty
+    end
+  end
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["errors"].keys).to include("translations.title", "translations.summary")
-      expect(response.parsed_body["errors"]["translations.title"]).to include "can't be blank"
-      expect(response.parsed_body["errors"]["translations.summary"]).to include "can't be blank"
+  describe "clients without verification rights" do
+    let(:client) { create(:api_client, scope: Api::Client::SCOPE_READ_WRITE) }
+
+    describe "POST create" do
+      it "creates valid proposals" do
+        post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["id"]).to be_present
+        expect(response.parsed_body["title"]).to eq "A great idea"
+      end
+
+      it "lazily creates an active user without email" do
+        post "/api/proposals", headers: user_headers("external-citizen-99"),
+                               params: { proposal: valid_proposal_params }, as: :json
+
+        user = User.find_by(api_client: client, external_api_user_id: "external-citizen-99")
+        expect(user).to be_present
+        expect(user.username).to be_present
+        expect(user.username).not_to include("external-citizen-99")
+        expect(user.email).to be(nil)
+        expect(user.document_number).to be(nil)
+        expect(user.erased?).to be false
+        expect(user.verified_at).to be(nil)
+        expect(User.active).to include(user)
+      end
+
+      it "shows the author username on the website" do
+        post "/api/proposals", headers: user_headers("external-citizen-99"),
+                               params: { proposal: valid_proposal_params }, as: :json
+
+        proposal = Proposal.find(response.parsed_body["id"])
+
+        get proposal_path(proposal)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(proposal.author.username)
+        expect(response.body).not_to include("external-citizen-99")
+      end
+
+      it "rejects an erased external user" do
+        client.find_or_create_user!("12345").erase
+
+        expect do
+          post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
+        end.not_to change(Proposal, :count)
+
+        expect(response).to have_http_status(:forbidden)
+        expect(User.where(api_client: client, external_api_user_id: "12345").count).to eq 1
+      end
+
+      it "rejects a blocked external user" do
+        client.find_or_create_user!("12345").block
+
+        expect do
+          post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
+        end.not_to change(Proposal, :count)
+
+        expect(response).to have_http_status(:forbidden)
+        expect(User.with_hidden.where(api_client: client, external_api_user_id: "12345").count).to eq 1
+      end
+
+      it "reuses the user for the same external id" do
+        2.times do
+          post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
+        end
+
+        expect(User.where(api_client: client).count).to eq 1
+      end
+
+      it "creates a distinct user for each external id" do
+        post "/api/proposals", headers: user_headers("citizen-1"),
+                               params: { proposal: valid_proposal_params }, as: :json
+        post "/api/proposals", headers: user_headers("citizen-2"),
+                               params: { proposal: valid_proposal_params }, as: :json
+
+        usernames = User.where(api_client: client).pluck(:username)
+        expect(usernames.size).to eq 2
+        expect(usernames.uniq.size).to eq 2
+      end
+
+      it "rejects invalid proposals" do
+        post "/api/proposals", headers: user_headers, params: { proposal: { title: "" }}, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]["title"]).to include "can't be blank"
+      end
+
+      it "rejects invalid nested translations using the attribute names" do
+        post "/api/proposals", headers: user_headers, params: {
+          proposal: {
+            translations_attributes: {
+              "0" => { locale: "en", title: "", summary: "" }
+            },
+            responsible_name: "John Snow",
+            terms_of_service: "1"
+          }
+        }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"].keys).to include("translations.title", "translations.summary")
+        expect(response.parsed_body["errors"]["translations.title"]).to include "can't be blank"
+        expect(response.parsed_body["errors"]["translations.summary"]).to include "can't be blank"
+      end
+
+      it "requires the X-Client-User header" do
+        post "/api/proposals", headers: token_headers, params: { proposal: valid_proposal_params }, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.parsed_body["error"]).to include "X-Client-User"
+      end
+
+      it "reuses the user across tokens of the same client" do
+        post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
+        proposal = Proposal.find(response.parsed_body["id"])
+        other_token = create(:api_token, client: client)
+
+        patch "/api/proposals/#{proposal.id}",
+              headers: user_headers.merge("Authorization" => "Bearer #{other_token.plain_token}"),
+              params: { proposal: { title: "Updated by the other token" }}, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(User.where(api_client: client).count).to eq 1
+        expect(proposal.reload.author.external_api_user_id).to eq "12345"
+      end
+
+      it "keeps the same external id separate for each client" do
+        post "/api/proposals", headers: user_headers("shared"),
+                               params: { proposal: valid_proposal_params }, as: :json
+        proposal = Proposal.find(response.parsed_body["id"])
+        other_client = create(:api_client, scope: Api::Client::SCOPE_READ_WRITE)
+        other_token = create(:api_token, client: other_client)
+
+        patch "/api/proposals/#{proposal.id}",
+              headers: {
+                "Authorization" => "Bearer #{other_token.plain_token}",
+                "X-Client-User" => "shared"
+              },
+              params: { proposal: { title: "Taken over" }}, as: :json
+
+        expect(response).to have_http_status(:forbidden)
+        expect(User.where(external_api_user_id: "shared").pluck(:api_client_id))
+          .to contain_exactly(client.id, other_client.id)
+        expect(proposal.reload.title).not_to eq "Taken over"
+      end
+
+      it "does not take over an existing web account" do
+        web_user = create(:user, email: "citizen@consul.dev", username: "citizen", phone_number: "600111222")
+
+        post "/api/proposals", headers: user_headers("citizen@consul.dev"),
+                               params: { proposal: valid_proposal_params }, as: :json
+
+        api_user = User.find_by!(api_client: client, external_api_user_id: "citizen@consul.dev")
+        expect(api_user).not_to eq web_user
+        expect(web_user.reload.api_client_id).to be(nil)
+        expect(web_user.email).to eq "citizen@consul.dev"
+        expect(web_user.phone_number).to eq "600111222"
+      end
     end
 
-    it "doesn't authorize anonymous users" do
-      post "/api/proposals", as: :json, params: {
-        proposal: {
-          title: "I'm responsible",
-          summary: "I have a document number",
-          description: "But you won't see my document number",
-          terms_of_service: "1"
-        }
-      }
+    describe "POST vote" do
+      let(:proposal) { create(:proposal) }
 
-      expect(response).to have_http_status(:unauthorized)
-      expect(response.parsed_body["error"]).to eq "You must sign in or register to continue."
+      it "forbids voting" do
+        post "/api/proposals/#{proposal.id}/vote", headers: user_headers, as: :json
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "ignores the verification assertion" do
+        post "/api/proposals/#{proposal.id}/vote",
+             headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+        expect(response).to have_http_status(:forbidden)
+        user = User.find_by(api_client: client, external_api_user_id: "12345")
+        expect(user.verified_at).to be(nil)
+      end
+
+      it "allows voting when the user is already verified" do
+        client.find_or_create_user!("12345").update!(verified_at: Time.current)
+
+        post "/api/proposals/#{proposal.id}/vote", headers: user_headers, as: :json
+
+        expect(response).to have_http_status(:created)
+        expect(proposal.reload.cached_votes_up).to eq 1
+        expect(User.find_by!(external_api_user_id: "12345").verified_at).to be_present
+      end
+
+      it "allows voting when the site skips verification without storing it" do
+        Setting["feature.user.skip_verification"] = "true"
+
+        post "/api/proposals/#{proposal.id}/vote", headers: user_headers, as: :json
+
+        expect(response).to have_http_status(:created)
+        expect(proposal.reload.cached_votes_up).to eq 1
+        expect(User.find_by!(api_client: client, external_api_user_id: "12345").verified_at).to be(nil)
+      end
+    end
+  end
+
+  describe "fully trusted clients" do
+    describe "POST vote" do
+      let(:proposal) { create(:proposal) }
+
+      it "forbids voting without the verification assertion" do
+        post "/api/proposals/#{proposal.id}/vote", headers: user_headers, as: :json
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "verifies the user and registers the vote" do
+        post "/api/proposals/#{proposal.id}/vote",
+             headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["cached_votes_up"]).to eq 1
+        user = User.find_by(api_client: client, external_api_user_id: "12345")
+        expect(user.verified_at).to be_present
+        expect(user.level_three_verified?).to be true
+        expect(user.level_two_or_three_verified?).to be true
+        expect(user.email).to be(nil)
+        expect(user.erased?).to be false
+        expect(proposal.reload.voters).to include(user)
+      end
+
+      it "keeps the verification when the client scope is reduced" do
+        post "/api/proposals/#{proposal.id}/vote",
+             headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+        user = User.find_by!(api_client: client, external_api_user_id: "12345")
+        verified_at = user.verified_at
+        client.update!(scope: Api::Client::SCOPE_READ_WRITE)
+
+        get "/api/proposals", headers: user_headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(user.reload.verified_at).to eq verified_at
+        expect(user.level_three_verified?).to be true
+      end
+
+      it "keeps the user verified on subsequent requests" do
+        post "/api/proposals/#{proposal.id}/vote",
+             headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+        post "/api/proposals/#{proposal.id}/vote", headers: user_headers, as: :json
+
+        expect(response).to have_http_status(:created)
+        expect(proposal.reload.cached_votes_up).to eq 1
+      end
+
+      it "does not support a draft" do
+        draft = create(:proposal, :draft)
+
+        post "/api/proposals/#{draft.id}/vote",
+             headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+        expect(response).to have_http_status(:forbidden)
+        expect(draft.reload.cached_votes_up).to eq 0
+      end
+
+      it "does not support an archived proposal" do
+        archived = create(:proposal, :archived)
+
+        post "/api/proposals/#{archived.id}/vote",
+             headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+        expect(archived.reload.votes_for.count).to eq 0
+      end
     end
   end
 
   describe "PATCH update" do
-    let(:proposal) { create(:proposal, title: "Original title") }
+    let(:author) { client.find_or_create_user!("12345") }
+    let(:proposal) { create(:proposal, author: author, title: "Original title") }
 
     it "updates a valid proposal" do
-      sign_in(proposal.author)
-
-      patch "/api/proposals/#{proposal.id}", as: :json, params: { proposal: { title: "Update!" }}
+      patch "/api/proposals/#{proposal.id}", headers: user_headers,
+                                             params: { proposal: { title: "Update!" }}, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["title"]).to eq "Update!"
     end
 
     it "adds a new translation when using a different locale" do
-      sign_in(proposal.author)
-
-      patch "/api/proposals/#{proposal.id}?locale=es", as: :json, params: {
+      patch "/api/proposals/#{proposal.id}?locale=es", headers: user_headers, params: {
         proposal: {
           title: "Nuevo texto",
           summary: "En otro idioma",
           description: "Y con correcciones de algunos fallos"
         }
-      }
+      }, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["title"]).to eq "Nuevo texto"
@@ -116,10 +483,10 @@ describe Api::ProposalsController do
     end
 
     it "does not update an invalid proposal" do
-      sign_in(proposal.author)
       original_title = proposal.title
 
-      patch "/api/proposals/#{proposal.id}", as: :json, params: { proposal: { title: "", summary: "" }}
+      patch "/api/proposals/#{proposal.id}", headers: user_headers,
+                                             params: { proposal: { title: "", summary: "" }}, as: :json
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"].keys).to eq ["title", "summary"]
@@ -128,15 +495,13 @@ describe Api::ProposalsController do
     end
 
     it "does not delete the only translation" do
-      sign_in(proposal.author)
-
-      patch "/api/proposals/#{proposal.id}", as: :json, params: {
+      patch "/api/proposals/#{proposal.id}", headers: user_headers, params: {
         proposal: {
           translations_attributes: {
             "0" => { id: proposal.translations.first.id, _destroy: "1" }
           }
         }
-      }
+      }, as: :json
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"]["base"]).to eq [
@@ -146,66 +511,44 @@ describe Api::ProposalsController do
     end
 
     it "forbids access to other users" do
-      sign_in(create(:user))
+      proposal.update!(author: client.find_or_create_user!("999"))
 
-      patch "/api/proposals/#{proposal.id}", as: :json, params: { proposal: { title: "Update!" }}
+      patch "/api/proposals/#{proposal.id}", headers: user_headers,
+                                             params: { proposal: { title: "Update!" }}, as: :json
 
       expect(response).to have_http_status(:forbidden)
       expect(response.parsed_body["error"]).to include "You do not have permission"
     end
   end
 
-  describe "POST vote" do
-    let(:proposal) { create(:proposal) }
-
-    it "creates a vote for verified users" do
-      sign_in(create(:user, :level_two))
-
-      post "/api/proposals/#{proposal.id}/vote", as: :json
-
-      expect(response).to have_http_status(:created)
-      expect(response.parsed_body["cached_votes_up"]).to eq 1
-    end
-
-    it "doesn't authorize anonymous users" do
-      post "/api/proposals/#{proposal.id}/vote", as: :json
-
-      expect(response).to have_http_status(:unauthorized)
-      expect(response.parsed_body["error"]).to eq "You must sign in or register to continue."
-    end
-  end
-
   describe "PATCH retire" do
-    let(:proposal) { create(:proposal) }
+    let(:author) { client.find_or_create_user!("12345") }
+    let(:proposal) { create(:proposal, author: author) }
 
     it "retires a proposal with an explanation" do
-      sign_in(proposal.author)
-
-      patch "/api/proposals/#{proposal.id}/retire", as: :json, params: {
+      patch "/api/proposals/#{proposal.id}/retire", headers: user_headers, params: {
         proposal: { retired_reason: "duplicated", retired_explanation: "Submitted twice." }
-      }
+      }, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["retired_explanation"]).to eq "Submitted twice."
     end
 
     it "does not retire a proposal without a reason" do
-      sign_in(proposal.author)
-
-      patch "/api/proposals/#{proposal.id}/retire", as: :json, params: {
+      patch "/api/proposals/#{proposal.id}/retire", headers: user_headers, params: {
         proposal: { retired_explanation: "Submitted twice." }
-      }
+      }, as: :json
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"]).to be_present
     end
 
     it "forbids access to other users" do
-      sign_in(create(:user))
+      proposal.update!(author: client.find_or_create_user!("999"))
 
-      patch "/api/proposals/#{proposal.id}/retire", as: :json, params: {
+      patch "/api/proposals/#{proposal.id}/retire", headers: user_headers, params: {
         proposal: { retired_reason: "duplicated", retired_explanation: "Submitted twice." }
-      }
+      }, as: :json
 
       expect(response).to have_http_status(:forbidden)
       expect(response.parsed_body["error"]).to include "You do not have permission"
@@ -213,20 +556,19 @@ describe Api::ProposalsController do
   end
 
   describe "PATCH publish" do
-    let(:proposal) { create(:proposal, :draft) }
+    let(:author) { client.find_or_create_user!("12345") }
+    let(:proposal) { create(:proposal, :draft, author: author) }
 
     it "publishes a proposal" do
-      sign_in(proposal.author)
-
-      patch "/api/proposals/#{proposal.id}/publish", as: :json
+      patch "/api/proposals/#{proposal.id}/publish", headers: user_headers, as: :json
 
       expect(response).to have_http_status(:ok)
     end
 
     it "forbids access to other users" do
-      sign_in(create(:user))
+      proposal.update!(author: client.find_or_create_user!("999"))
 
-      patch "/api/proposals/#{proposal.id}/publish", as: :json
+      patch "/api/proposals/#{proposal.id}/publish", headers: user_headers, as: :json
 
       expect(response).to have_http_status(:forbidden)
       expect(response.parsed_body["error"]).to include "You do not have permission"
