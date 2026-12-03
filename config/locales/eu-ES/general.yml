@@ -72,7 +72,7 @@ eu:
         submit_button: Aldaketak gorde
       show_link: Eztabaida ikusi
     form:
-      tags_instructions: Eztabaida honen etiketa.
+      tags_instructions: "Eztabaida honen etiketa."
       tags_placeholder: "Nahi dituzun etiketak koma artean idatzi behar dituzu (',')"
     index:
       featured_debates: Nabarmendu

@@ -69,7 +69,7 @@ zh-CN:
         submit_button: 保存更改
       show_link: 查看辩论
     form:
-      tags_instructions: 为此辩论加标签。
+      tags_instructions: "为此辩论加标签。"
       tags_placeholder: "请输入您希望使用的标签，用逗号(',') 分割"
     index:
       featured_debates: 特色

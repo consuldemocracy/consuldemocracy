@@ -75,7 +75,7 @@ bs:
         submit_button: Spasi izmjene
       show_link: Pogledaj debatu
     form:
-      tags_instructions: Taguj debatu.
+      tags_instructions: "Taguj debatu."
       tags_placeholder: "Unesite tagove koje želite koristiti, razdvojene zarezima (,)"
     index:
       featured_debates: Glavne debate
