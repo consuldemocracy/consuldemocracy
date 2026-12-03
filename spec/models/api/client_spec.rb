@@ -28,6 +28,24 @@ describe Api::Client do
     end
   end
 
+  describe "#writable?" do
+    it "is false for clients with no access level" do
+      expect(Api::Client.new(access_level: nil)).not_to be_writable
+    end
+
+    it "is false for read-only clients" do
+      expect(Api::Client.new(access_level: :read_only)).not_to be_writable
+    end
+
+    it "is true for read-write clients" do
+      expect(Api::Client.new(access_level: :read_write)).to be_writable
+    end
+
+    it "is true for read-write-verified clients" do
+      expect(Api::Client.new(access_level: :read_write_verified)).to be_writable
+    end
+  end
+
   describe "#find_or_create_user!" do
     it "creates an active user with a public username and no contact details" do
       user = client.find_or_create_user!("citizen-1")

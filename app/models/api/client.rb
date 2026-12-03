@@ -11,6 +11,10 @@ class Api::Client < ApplicationRecord
 
   validates :name, :access_level, presence: true
 
+  def writable?
+    read_write? || read_write_verified?
+  end
+
   def find_or_create_user!(external_id)
     external_identities.find_by(external_id: external_id)&.user ||
       create_user!(external_id)
