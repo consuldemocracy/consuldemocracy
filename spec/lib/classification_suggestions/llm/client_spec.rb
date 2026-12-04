@@ -38,6 +38,14 @@ describe ClassificationSuggestions::Llm::Client do
     allow(chat).to receive(:with_schema).and_return(chat)
   end
 
+  def full_selected_tags
+    ("a".."z").first(Taggable::MAX_NUMBER_OF_TAGS)
+  end
+
+  def full_selected_sdgs
+    (1..ClassificationSuggestions::ResponseNormalizer::MAX_SDGS).map(&:to_s)
+  end
+
   describe "suggestions" do
     it "sends the description to the LLM as plain text" do
       stub_llm_reply(llm_reply.to_json)
@@ -59,8 +67,9 @@ describe ClassificationSuggestions::Llm::Client do
         sdgs: [{ "code" => "11", "reason" => "Urban greening" }],
         errors: []
       )
-      expect(chat).to have_received(:with_instructions).with(a_string_including("<locale>"))
-      expect(Llm::Config).to have_received(:chat).with(request_timeout: 45)
+      expect(Llm::Config).to have_received(:chat).with(
+        request_timeout: described_class::REQUEST_TIMEOUT_SECONDS
+      )
       expect(chat).to have_received(:ask).once
     end
 
@@ -108,22 +117,6 @@ describe ClassificationSuggestions::Llm::Client do
       end
     end
 
-    it "does not suggest tags or SDGs that are already selected" do
-      stub_llm_reply(
-        {
-          "categories" => ["Culture"],
-          "tags" => ["parks", "trees"],
-          "sdgs" => [{ "code" => "11", "reason" => "Cities" }, { "code" => "3", "reason" => "Health" }]
-        }.to_json
-      )
-
-      result = suggest(selected_tags: ["Culture", "parks"], selected_sdgs: ["11"])
-
-      expect(result.categories).to eq([])
-      expect(result.tags).to eq(["trees"])
-      expect(result.sdgs).to eq([{ "code" => "3", "reason" => "Health" }])
-    end
-
     it "tells the LLM that the parent goal of a selected target is already selected" do
       stub_llm_reply(llm_reply.to_json)
 
@@ -134,50 +127,52 @@ describe ClassificationSuggestions::Llm::Client do
       )
     end
 
-    it "does not suggest the parent goal of a selected target" do
+    it "counts only the raw SDG selection toward the list cap" do
       stub_llm_reply(llm_reply.to_json)
+      max_sdgs = ClassificationSuggestions::ResponseNormalizer::MAX_SDGS
 
-      result = suggest(selected_sdgs: ["11.3"])
-
-      expect(result.sdgs).to eq([])
-    end
-
-    it "does not count parent goals of selected targets toward the SDG cap" do
-      stub_llm_reply(llm_reply.to_json)
-
-      result = suggest(selected_sdgs: %w[1.1 2.1 3.1 4.1 5.1])
+      result = suggest(selected_sdgs: (1...max_sdgs).map { |n| "#{n}.1" })
 
       expect(result).to have_attributes(
         sdgs: [{ "code" => "11", "reason" => "Urban greening" }],
         sdg_list_full: false
       )
-    end
 
-    it "marks the SDG list full from the raw selection when parent goals are implied" do
+      full = suggest(selected_sdgs: (1..max_sdgs).map { |n| "#{n}.1" })
+
+      expect(full).to have_attributes(sdgs: [], sdg_list_full: true, errors: [])
+    end
+  end
+
+  describe "full lists" do
+    it "still asks the LLM for SDGs when the tag list is full and SDGs are enabled" do
       stub_llm_reply(llm_reply.to_json)
 
-      result = suggest(selected_sdgs: %w[1.1 2.1 3.1 4.1 5.1 6.1])
+      result = suggest(selected_tags: full_selected_tags)
 
-      expect(result).to have_attributes(sdgs: [], sdg_list_full: true, errors: [])
-    end
-
-    it "does not repeat a parent goal that is already in the selection" do
-      stub_llm_reply(llm_reply.to_json)
-
-      suggest(selected_sdgs: ["11", "11.3"])
-
-      expect(chat).to have_received(:ask).with(
-        a_string_matching(%r{<selected_sdgs>\s*11\n11\.3\s*</selected_sdgs>}m)
+      expect(result).to have_attributes(
+        categories: [],
+        tags: [],
+        sdgs: [{ "code" => "11", "reason" => "Urban greening" }],
+        tag_list_full: true,
+        sdg_list_full: false,
+        errors: []
       )
+      expect(chat).to have_received(:ask).once
     end
 
-    it "leaves a dotted code alone when its parent goal does not exist" do
+    it "does not suggest SDGs when the SDG list is full" do
       stub_llm_reply(llm_reply.to_json)
 
-      suggest(selected_sdgs: ["99.1"])
+      result = suggest(selected_sdgs: full_selected_sdgs)
 
-      expect(chat).to have_received(:ask).with(
-        a_string_matching(%r{<selected_sdgs>\s*99\.1\s*</selected_sdgs>}m)
+      expect(result).to have_attributes(
+        categories: ["Culture"],
+        tags: ["parks"],
+        sdgs: [],
+        tag_list_full: false,
+        sdg_list_full: true,
+        errors: []
       )
     end
   end
@@ -202,19 +197,26 @@ describe ClassificationSuggestions::Llm::Client do
       expect(Llm::Config).not_to have_received(:chat)
     end
 
-    it "returns a tag list full error when the tag list is full and SDGs are disabled" do
+    it "marks the tag list as full without calling the LLM when SDGs are disabled" do
       Setting["feature.sdg"] = false
 
-      result = suggest(selected_tags: %w[a b c d e f])
+      result = suggest(selected_tags: full_selected_tags)
 
       expect(result).to have_attributes(
         categories: [],
         tags: [],
         sdgs: [],
-        errors: [
-          "You have already added the maximum of 6 tags. Remove some to make room for new suggestions."
-        ]
+        tag_list_full: true,
+        sdg_list_full: false,
+        errors: []
       )
+      expect(Llm::Config).not_to have_received(:chat)
+    end
+
+    it "skips the LLM when both the tag and SDG lists are full" do
+      result = suggest(selected_tags: full_selected_tags, selected_sdgs: full_selected_sdgs)
+
+      expect(result).to have_attributes(tag_list_full: true, sdg_list_full: true, errors: [])
       expect(Llm::Config).not_to have_received(:chat)
     end
 

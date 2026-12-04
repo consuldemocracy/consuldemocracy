@@ -25,13 +25,9 @@ module ClassificationSuggestions
         validate_llm_settings!
         return response if response.errors.any?
 
-        if remaining_tag_slots.zero? && !sdg_enabled?
-          response.errors << I18n.t(
-            "classification_suggestions.errors.messages.tag_list_full",
-            count: TAG_LIST_LIMIT
-          )
-          return response
-        end
+        response.tag_list_full = remaining_tag_slots.zero?
+        response.sdg_list_full = sdg_enabled? && remaining_sdg_slots.zero?
+        return response if nothing_to_suggest?
 
         suggestions = generate_suggestions
         return response if response.errors.any?
@@ -59,7 +55,7 @@ module ClassificationSuggestions
       end
 
       class Response
-        attr_accessor :categories, :tags, :sdgs
+        attr_accessor :categories, :tags, :sdgs, :tag_list_full, :sdg_list_full
         attr_reader :errors
 
         def initialize
@@ -67,6 +63,8 @@ module ClassificationSuggestions
           @tags = []
           @sdgs = []
           @errors = []
+          @tag_list_full = false
+          @sdg_list_full = false
         end
       end
 
@@ -144,6 +142,10 @@ module ClassificationSuggestions
           @title.blank? && @summary.blank? && @description.blank?
         end
 
+        def nothing_to_suggest?
+          response.tag_list_full && (!sdg_enabled? || response.sdg_list_full)
+        end
+
         def remaining_tag_slots
           [TAG_LIST_LIMIT - @selected_tags.size, 0].max
         end
@@ -173,7 +175,7 @@ module ClassificationSuggestions
         def sdg_enabled?
           return @sdg_enabled if defined?(@sdg_enabled)
 
-          @sdg_enabled = SDG::ProcessEnabled.new(@resource_type).enabled?
+          @sdg_enabled = SDG::ProcessEnabled.new(@resource_type).enabled? == true
         end
     end
   end
