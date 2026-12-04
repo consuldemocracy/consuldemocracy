@@ -1,0 +1,62 @@
+<%= tag.div(**wrapper_attributes) do %>
+  <div class="classification-suggestions-loading hide">
+    <%= close_button %>
+    <p role="status"><%= t("classification_suggestions.loading") %></p>
+  </div>
+
+  <div class="classification-suggestions-network-error hide">
+    <div class="classification-suggestions-message callout alert" role="alert">
+      <%= close_button %>
+      <p><%= t("classification_suggestions.errors.messages.generic") %></p>
+    </div>
+  </div>
+
+  <div class="classification-suggestions-body">
+    <% if errors? %>
+      <div class="classification-suggestions-message callout alert" role="alert">
+        <%= close_button %>
+        <p><%= error_message %></p>
+      </div>
+    <% elsif show_suggestions? %>
+      <%= close_button %>
+      <h4 id="<%= title_id %>"><%= title %></h4>
+
+      <% if tags_panel? %>
+        <div class="classification-suggestions-notice callout alert hide" role="alert">
+          <p><%= tag_list_full_message %></p>
+        </div>
+      <% end %>
+
+      <div class="classification-suggestion-list">
+        <% items.each do |item| %>
+          <button type="button"
+                  class="classification-suggestion-button classification-suggestion"
+                  data-suggestion-type="<%= item[:type] %>"
+                  data-value="<%= item[:value] %>"
+                  aria-label="<%= item[:label] %>"
+                  title="<%= item[:tooltip] %>">
+            <span class="classification-suggestion-label">
+              <% if item[:code] && item[:sdg_title] %>
+                <strong class="classification-suggestion-code"><%= item[:code] %></strong>
+                <span class="classification-suggestion-text"><%= item[:sdg_title] %></span>
+              <% else %>
+                <%= item[:label] %>
+              <% end %>
+            </span>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="classification-suggestion-actions">
+        <button type="button" class="button classification-accept-all">
+          <%= t("classification_suggestions.accept_all") %>
+        </button>
+      </div>
+    <% elsif suggestions.present? %>
+      <div class="classification-suggestions-message callout primary" role="status">
+        <%= close_button %>
+        <p><%= empty_message %></p>
+      </div>
+    <% end %>
+  </div>
+<% end %>
