@@ -30,6 +30,7 @@
 //= require annotator
 //= require list_field
 //= require tags
+//= require classification_suggestions
 //= require participation_not_allowed
 //= require advanced_search
 //= require registration_form
@@ -136,6 +137,7 @@ var initialize_modules = function() {
   App.ManagementPrint.initialize();
   App.PollsForm.initialize();
   App.SDGRelatedListSelector.initialize();
+  App.ClassificationSuggestions.initialize();
   App.SDGManagementRelationSearch.initialize();
   App.AuthenticityTokenRefresh.initialize();
   App.CookiesConsent.initialize();
