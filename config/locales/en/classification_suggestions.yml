@@ -1,0 +1,8 @@
+en:
+  classification_suggestions:
+    errors:
+      messages:
+        llm_not_configured: LLM is not properly configured. Please contact an administrator.
+        generic: Something went wrong generating suggestions. Please try again.
+        blank_draft: Please add a title, summary or description before requesting suggestions.
+        tag_list_full: You have already added the maximum of %{count} tags. Remove some to make room for new suggestions.
