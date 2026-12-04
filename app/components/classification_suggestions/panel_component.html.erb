@@ -17,6 +17,11 @@
         <%= close_button %>
         <p><%= error_message %></p>
       </div>
+    <% elsif list_full? %>
+      <%= close_button %>
+      <div class="classification-suggestions-notice callout alert" role="alert">
+        <p><%= list_full_message %></p>
+      </div>
     <% elsif show_suggestions? %>
       <%= close_button %>
       <h4 id="<%= title_id %>"><%= title %></h4>
