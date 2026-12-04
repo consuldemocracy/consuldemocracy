@@ -202,7 +202,7 @@ describe ClassificationSuggestions::Llm::Client do
       expect(Llm::Config).not_to have_received(:chat)
     end
 
-    it "returns a tag list full error when the tag list is full and SDGs are disabled" do
+    it "marks the tag list as full without calling the LLM when SDGs are disabled" do
       Setting["feature.sdg"] = false
 
       result = suggest(selected_tags: %w[a b c d e f])
@@ -211,10 +211,48 @@ describe ClassificationSuggestions::Llm::Client do
         categories: [],
         tags: [],
         sdgs: [],
-        errors: [
-          "You have already added the maximum of 6 tags. Remove some to make room for new suggestions."
-        ]
+        tag_list_full: true,
+        sdg_list_full: false,
+        errors: []
       )
+      expect(Llm::Config).not_to have_received(:chat)
+    end
+
+    it "still asks the LLM for SDGs when the tag list is full and SDGs are enabled" do
+      stub_llm_reply(llm_reply.to_json)
+
+      result = suggest(selected_tags: %w[a b c d e f])
+
+      expect(result).to have_attributes(
+        categories: [],
+        tags: [],
+        sdgs: [{ "code" => "11", "reason" => "Urban greening" }],
+        tag_list_full: true,
+        sdg_list_full: false,
+        errors: []
+      )
+      expect(chat).to have_received(:ask).once
+    end
+
+    it "does not suggest SDGs when the SDG list is full" do
+      stub_llm_reply(llm_reply.to_json)
+
+      result = suggest(selected_sdgs: %w[1 2 3 4 5 6])
+
+      expect(result).to have_attributes(
+        categories: ["Culture"],
+        tags: ["parks"],
+        sdgs: [],
+        tag_list_full: false,
+        sdg_list_full: true,
+        errors: []
+      )
+    end
+
+    it "skips the LLM when both the tag and SDG lists are full" do
+      result = suggest(selected_tags: %w[a b c d e f], selected_sdgs: %w[1 2 3 4 5 6])
+
+      expect(result).to have_attributes(tag_list_full: true, sdg_list_full: true, errors: [])
       expect(Llm::Config).not_to have_received(:chat)
     end
 

@@ -106,6 +106,73 @@ describe "Classification suggestions" do
     end
   end
 
+  scenario "shows the tag list full message alongside SDG suggestions" do
+    Setting["feature.sdg"] = true
+    Setting["sdg.process.debates"] = true
+
+    llm_response = ClassificationSuggestions::Llm::Client::Response.new.tap do |response|
+      response.tag_list_full = true
+      response.sdgs = [{ "code" => "3", "reason" => "Supports community health" }]
+    end
+    allow(ClassificationSuggestions::Llm::Client).to receive(:call).and_return(llm_response)
+
+    login_as(create(:user))
+    visit new_debate_path
+
+    fill_in "Debate title", with: "More green spaces"
+    fill_in_ckeditor "Initial debate text", with: "We need parks and trees in every neighbourhood."
+    fill_in_tag_list "one, two, three, four, five, six"
+
+    click_button "Suggest tags"
+
+    within ".classification-suggestions-tags" do
+      expect(page).to have_css ".callout.alert[role='alert']",
+                               text: "You have already added the maximum of 6 tags. " \
+                                     "Remove some to make room for new suggestions."
+      expect(page).not_to have_button "Accept all"
+    end
+
+    within ".classification-suggestions-sdgs" do
+      expect(page).to have_button "3 #{SDG::Goal[3].long_title}"
+    end
+  end
+
+  scenario "requests new suggestions once a full tag list has a free slot" do
+    Setting["feature.sdg"] = true
+    Setting["sdg.process.debates"] = true
+
+    full_response = ClassificationSuggestions::Llm::Client::Response.new.tap do |response|
+      response.tag_list_full = true
+      response.sdgs = [{ "code" => "3", "reason" => "Supports community health" }]
+    end
+    parks_response = ClassificationSuggestions::Llm::Client::Response.new.tap do |response|
+      response.tags = ["parks"]
+    end
+    allow(ClassificationSuggestions::Llm::Client).to receive(:call)
+      .and_return(full_response, parks_response)
+
+    login_as(create(:user))
+    visit new_debate_path
+
+    fill_in "Debate title", with: "More green spaces"
+    fill_in_ckeditor "Initial debate text", with: "We need parks and trees in every neighbourhood."
+    fill_in_tag_list "one, two, three, four, five, six"
+
+    click_button "Suggest tags"
+
+    expect(page).to have_css ".classification-suggestions-tags[data-list-full='true']"
+    expect(page).to have_button "3 #{SDG::Goal[3].long_title}"
+
+    remove_tag_list_tag "six"
+
+    expect(page).to have_css ".classification-suggestions-tags.hide", visible: :all
+
+    click_button "Suggest tags"
+
+    expect(page).to have_button "parks"
+    expect(ClassificationSuggestions::Llm::Client).to have_received(:call).twice
+  end
+
   scenario "shows an inline notice when applying a suggestion would exceed six tags" do
     llm_response = ClassificationSuggestions::Llm::Client::Response.new.tap do |response|
       response.tags = %w[parks trees]

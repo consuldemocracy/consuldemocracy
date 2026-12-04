@@ -3,11 +3,14 @@ require "rails_helper"
 describe ClassificationSuggestions::PanelComponent do
   let(:resource_class) { Debate }
 
-  def build_response(categories: [], tags: [], sdgs: [], errors: [])
+  def build_response(categories: [], tags: [], sdgs: [], errors: [],
+                     tag_list_full: false, sdg_list_full: false)
     ClassificationSuggestions::Llm::Client::Response.new.tap do |response|
       response.categories = categories
       response.tags = tags
       response.sdgs = sdgs
+      response.tag_list_full = tag_list_full
+      response.sdg_list_full = sdg_list_full
       response.errors.concat(errors)
     end
   end
@@ -33,7 +36,8 @@ describe ClassificationSuggestions::PanelComponent do
       render_inline ClassificationSuggestions::PanelComponent.new(kind: :sdgs, resource_class: resource_class)
 
       expect(page).to have_css ".classification-suggestions.classification-suggestions-sdgs.hide" \
-                               "[role='region'][aria-label='Suggested SDGs and targets']"
+                               "[role='region'][aria-label='Suggested SDGs and targets']" \
+                               "[data-sdg-list-limit='6']"
       expect(page).not_to have_css "[data-tag-list-limit]", visible: :all
     end
   end
@@ -80,6 +84,22 @@ describe ClassificationSuggestions::PanelComponent do
 
       expect(page).to have_css "h4#classification-suggestions-tags-title",
                                text: "Categorías y etiquetas sugeridas que se alinean con tu debate"
+    end
+
+    it "renders the tag limit message in place of suggestions when the tag list is full" do
+      response = build_response(tag_list_full: true)
+
+      render_inline ClassificationSuggestions::PanelComponent.new(
+        kind: :tags, resource_class: resource_class, suggestions: response
+      )
+
+      expect(page).to have_css ".classification-suggestions-tags[data-list-full='true']"
+      expect(page).to have_css ".classification-suggestions-notice.callout.alert[role='alert']",
+                               text: "You have already added the maximum of 6 tags. " \
+                                     "Remove some to make room for new suggestions."
+      expect(page).not_to have_css "button.classification-suggestion"
+      expect(page).not_to have_button "Accept all"
+      expect(page).to have_button "Close"
     end
 
     it "renders an empty info message when no categories or tags are returned" do
@@ -163,6 +183,19 @@ describe ClassificationSuggestions::PanelComponent do
       expect(fallback_button).to have_text "99"
       expect(fallback_button[:title]).to eq "Unknown goal"
       expect(fallback_button).not_to have_css ".classification-suggestion-code"
+    end
+
+    it "renders the SDG limit message in place of suggestions when the SDG list is full" do
+      render_inline ClassificationSuggestions::PanelComponent.new(
+        kind: :sdgs, resource_class: resource_class, suggestions: build_response(sdg_list_full: true)
+      )
+
+      expect(page).to have_css ".classification-suggestions-sdgs" \
+                               "[data-list-full='true'][data-sdg-list-limit='6']"
+      expect(page).to have_css ".classification-suggestions-notice.callout.alert[role='alert']",
+                               text: "You have already selected the maximum of 6 SDGs. " \
+                                     "Remove some to make room for new suggestions."
+      expect(page).not_to have_css "button.classification-suggestion"
     end
 
     it "renders an empty info message when no SDGs are returned" do

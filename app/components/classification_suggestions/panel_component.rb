@@ -34,8 +34,20 @@ class ClassificationSuggestions::PanelComponent < ApplicationComponent
           labelledby: (title_id if show_suggestions?)
         }.compact
       }
-      attrs[:data] = { tag_list_limit: tag_list_limit } if tags_panel?
+      attrs[:data] = data_attributes
       attrs
+    end
+
+    def data_attributes
+      if tags_panel?
+        { tag_list_limit: tag_list_limit, list_full: list_full? }
+      else
+        { sdg_list_limit: sdg_list_limit, list_full: list_full? }
+      end
+    end
+
+    def list_full?
+      suggestions.present? && (tags_panel? ? suggestions.tag_list_full : suggestions.sdg_list_full)
     end
 
     def wrapper_classes
@@ -84,8 +96,20 @@ class ClassificationSuggestions::PanelComponent < ApplicationComponent
       Taggable::MAX_NUMBER_OF_TAGS
     end
 
+    def sdg_list_limit
+      ClassificationSuggestions::ResponseNormalizer::MAX_SDGS
+    end
+
     def tag_list_full_message
       t("classification_suggestions.errors.messages.tag_list_full", count: tag_list_limit)
+    end
+
+    def list_full_message
+      if tags_panel?
+        tag_list_full_message
+      else
+        t("classification_suggestions.errors.messages.sdg_list_full", count: sdg_list_limit)
+      end
     end
 
     def close_button

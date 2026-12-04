@@ -17,3 +17,4 @@ en:
         generic: Something went wrong generating suggestions. Please try again.
         blank_draft: Please add a title, summary or description before requesting suggestions.
         tag_list_full: You have already added the maximum of %{count} tags. Remove some to make room for new suggestions.
+        sdg_list_full: You have already selected the maximum of %{count} SDGs. Remove some to make room for new suggestions.

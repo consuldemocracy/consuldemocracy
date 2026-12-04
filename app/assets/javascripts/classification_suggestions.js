@@ -8,6 +8,11 @@
     appliedClasses: "is-applied hide",
     remainingSelector: ".classification-suggestion:not(.is-applied)",
     fingerprintKey: "classification-suggestions-fingerprint",
+    fullKey: "classification-suggestions-full",
+    listSelectors: {
+      tags: ".taggable-fields input.tomselected",
+      sdgs: ".sdg-related-list-selector .input"
+    },
     // Only draft content (title, summary, description and translation
     // locales being destroyed) invalidates cached suggestions. Tags and SDGs
     // are excluded so that manual list edits don't trigger a new request.
@@ -85,6 +90,7 @@
 
       // Cleared first so a failed or interrupted request never leaves a stale cache.
       $form.removeData(CS.fingerprintKey);
+      $form.removeData(CS.fullKey);
 
       $button.prop("disabled", true);
       $button.addClass("is-loading");
@@ -146,6 +152,12 @@
         panels.sdgs.replaceWith(data.sdgs);
       }
 
+      panels = CS.panelsFor($form);
+      $form.data(CS.fullKey, {
+        tags: CS.panelIsFull(panels.tags),
+        sdgs: CS.panelIsFull(panels.sdgs)
+      });
+
       if (CS.hasErrorCallout($form)) {
         $form.removeData(CS.fingerprintKey);
       } else {
@@ -186,14 +198,38 @@
     panelHasSuggestions: function($panel) {
       return $panel.length > 0 && CS.remainingSuggestions($panel).length > 0;
     },
-    tagListLimit: function($panel) {
-      return parseInt($panel.data("tag-list-limit"), 10) || 6;
+    listLimit: function($panel) {
+      return parseInt($panel.data("tag-list-limit") || $panel.data("sdg-list-limit"), 10) || 6;
+    },
+    panelIsFull: function($panel) {
+      return $panel.data("list-full") === true;
+    },
+    listWasFull: function($panel, key) {
+      var full = $panel.closest("form").data(CS.fullKey) || {};
+
+      return !!full[key];
+    },
+    listControl: function($form, key) {
+      var input = $form.find(CS.listSelectors[key])[0];
+
+      return input && input.tomselect;
+    },
+    listAtCapacity: function($form, key, $panel) {
+      var control = CS.listControl($form, key);
+
+      return !!(control && control.items.length >= CS.listLimit($panel));
+    },
+    fullListHasRoom: function($form, panels) {
+      var full = $form.data(CS.fullKey) || {};
+
+      return ["tags", "sdgs"].some(function(key) {
+        return full[key] && !CS.listAtCapacity($form, key, panels[key]);
+      });
     },
     canAddTag: function($form, $panel) {
-      var input = $form.find(".taggable-fields input.tomselected")[0];
-      var control = input && input.tomselect;
+      var control = CS.listControl($form, "tags");
 
-      return !!(control && control.items.length < CS.tagListLimit($panel));
+      return !!(control && control.items.length < CS.listLimit($panel));
     },
     showPanelNotice: function($panel) {
       $panel.find(".classification-suggestions-notice").removeClass("hide");
@@ -205,15 +241,9 @@
       return String(value).toLowerCase();
     },
     bindListSync: function($form) {
-      var pairs = [
-        { selector: ".taggable-fields input.tomselected", panel: ".classification-suggestions-tags" },
-        { selector: ".sdg-related-list-selector .input", panel: ".classification-suggestions-sdgs" }
-      ];
-
-      pairs.forEach(function(pair) {
-        var input = $form.find(pair.selector)[0];
-        var control = input && input.tomselect;
-        var $panel = $form.find(pair.panel);
+      ["tags", "sdgs"].forEach(function(key) {
+        var control = CS.listControl($form, key);
+        var $panel = CS.panelsFor($form)[key];
 
         if (!control || !$panel.length) {
           return;
@@ -222,17 +252,24 @@
         if (!control.classificationSuggestionsBound) {
           control.classificationSuggestionsBound = true;
           control.on("change", function() {
-            CS.syncPanelToControl($form.find(pair.panel), control);
+            CS.syncPanelToControl(CS.panelsFor($form)[key], control, key);
           });
         }
 
-        CS.syncPanelToControl($panel, control);
+        CS.syncPanelToControl($panel, control, key);
       });
     },
-    syncPanelToControl: function($panel, control) {
+    syncPanelToControl: function($panel, control, key) {
       var selected;
 
       if (!$panel.length || !control) {
+        return;
+      }
+
+      var listHasRoom = control.items.length < CS.listLimit($panel);
+
+      if (CS.listWasFull($panel, key) && listHasRoom && !$panel.hasClass("hide")) {
+        CS.hidePanel($panel);
         return;
       }
 
@@ -250,7 +287,7 @@
         $button.toggleClass(CS.appliedClasses, selectedNow);
       });
 
-      if (control.items.length < CS.tagListLimit($panel)) {
+      if (control.items.length < CS.listLimit($panel)) {
         CS.clearPanelNotice($panel);
       }
 
@@ -269,6 +306,10 @@
       }
 
       if ($form.data(CS.fingerprintKey) !== fingerprint) {
+        return false;
+      }
+
+      if (CS.fullListHasRoom($form, panels)) {
         return false;
       }
 
@@ -323,14 +364,13 @@
       CS.applyTag($form, value);
     },
     applyTag: function($form, value) {
-      CS.addListValue($form, ".taggable-fields input.tomselected", value);
+      CS.addListValue($form, "tags", value);
     },
     applySdg: function($form, value) {
-      CS.addListValue($form, ".sdg-related-list-selector .input", value);
+      CS.addListValue($form, "sdgs", value);
     },
-    addListValue: function($form, selector, value) {
-      var input = $form.find(selector)[0];
-      var control = input && input.tomselect;
+    addListValue: function($form, key, value) {
+      var control = CS.listControl($form, key);
       var target;
       var alreadySelected;
 
