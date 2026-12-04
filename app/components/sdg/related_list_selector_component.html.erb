@@ -21,6 +21,10 @@
                              "remove-tag-text": t("sdg.related_list_selector.remove_tag") } %>
   </div>
 
+  <% if show_classification_suggestions? %>
+    <%= render ClassificationSuggestions::PanelComponent.new(kind: :sdgs, resource_class: f.object.class) %>
+  <% end %>
+
   <div class="help-section callout primary hide">
     <h3><%= t("sdg.related_list_selector.help.title", record: relatable_name) %></h3>
     <ul class="selected-info"></ul>
