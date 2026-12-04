@@ -1,9 +1,10 @@
 class SDG::RelatedListSelectorComponent < ApplicationComponent
-  attr_reader :f
+  attr_reader :f, :ai_suggestions
   delegate :new_window_link_to, to: :helpers
 
-  def initialize(form)
+  def initialize(form, ai_suggestions: false)
     @f = form
+    @ai_suggestions = ai_suggestions
   end
 
   def sdg_related_suggestions
@@ -28,6 +29,12 @@ class SDG::RelatedListSelectorComponent < ApplicationComponent
 
   def render?
     SDG::ProcessEnabled.new(f.object).enabled?
+  end
+
+  def show_classification_suggestions?
+    ai_suggestions &&
+      ::Llm::Config.configured? &&
+      Setting["llm.use_ai_classification_suggestions"].present?
   end
 
   private

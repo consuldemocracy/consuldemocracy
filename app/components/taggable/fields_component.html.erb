@@ -1,6 +1,15 @@
 <%= content_tag wrapper_tag, class: "taggable-fields" do %>
   <% if categories.any? %>
-    <legend><%= t("shared.categories_and_tags_label") %></legend>
+    <%= content_tag(:legend,
+                    class: ("taggable-fields-heading taggable-fields-heading-with-suggest" if show_ai_suggestions?)) do %>
+      <%= t("shared.categories_and_tags_label") %>
+      <% if show_ai_suggestions? %>
+        <%= button_tag t("classification_suggestions.suggest_tags"),
+                       type: "button",
+                       class: "button small suggest-classification",
+                       data: suggest_button_data %>
+      <% end %>
+    <% end %>
     <p class="help-text" id="tag-list-help-text"><%= tags_instructions %></p>
 
     <fieldset id="category_tags" class="tags">
@@ -14,11 +23,23 @@
         <%= label_tag checkbox_id, name %>
       <% end %>
     </fieldset>
+  <% elsif show_ai_suggestions? %>
+    <div class="taggable-fields-heading taggable-fields-heading-with-suggest">
+      <h3><%= form.label :tag_list, tags_label %></h3>
+      <%= button_tag t("classification_suggestions.suggest_tags"),
+                     type: "button",
+                     class: "button small suggest-classification",
+                     data: suggest_button_data %>
+    </div>
   <% end %>
 
   <%= form.text_field :tag_list, value: tag_list_value,
-                                 label: tags_label,
+                                 label: (show_ai_suggestions? && categories.none?) ? false : tags_label,
                                  label_options: ({ class: "show-for-sr" } if categories.any?),
                                  hint: tags_placeholder,
                                  data: tag_list_data %>
+
+  <% if show_ai_suggestions? %>
+    <%= render ClassificationSuggestions::PanelComponent.new(kind: :tags, resource_class: form.object.class) %>
+  <% end %>
 <% end %>

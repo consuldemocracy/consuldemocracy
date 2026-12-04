@@ -3,6 +3,37 @@
 }
 
 .taggable-fields {
+  margin-bottom: 2rem;
+
+  .taggable-fields-heading-with-suggest {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    float: none;
+    gap: calc($line-height / 3);
+    margin-bottom: calc($line-height / 4);
+    width: 100%;
+
+    h3 { margin-bottom: 0; }
+
+    label {
+      font-size: inherit;
+      font-weight: bold;
+      margin-bottom: 0;
+    }
+
+    .suggest-classification {
+      margin-bottom: 0;
+    }
+  }
+
+  .suggest-classification.is-loading {
+    @include has-fa-icon(spinner, solid);
+
+    &::before {
+      animation: fa-spin 2s infinite linear;
+    }
+  }
 
   .tags {
     margin-bottom: $line-height;
@@ -44,6 +75,6 @@ fieldset.taggable-fields {
   }
 
   .tags {
-    margin-bottom: 0;
+    margin-bottom: $form-spacing;
   }
 }

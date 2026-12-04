@@ -174,6 +174,80 @@ describe Taggable::FieldsComponent do
 
     render_inline component
 
-    expect(page).to have_css ".taggable-fields input[type='text']"
+    expect(page).to have_css "div.taggable-fields input[type='text']"
+  end
+
+  describe "classification suggestions" do
+    def enable_classification_suggestions!
+      Setting["llm.provider"] = "OpenAI"
+      Setting["llm.model"] = "gpt-4o"
+      Setting["llm.use_ai_classification_suggestions"] = true
+    end
+
+    def fields_component(ai_suggestions:, categories: [])
+      Taggable::FieldsComponent.new(
+        form,
+        categories: categories,
+        i18n_namespace: "proposals.form",
+        ai_suggestions: ai_suggestions
+      )
+    end
+
+    it "does not render suggestions UI when the form opts out and the feature is on" do
+      enable_classification_suggestions!
+
+      render_inline fields_component(ai_suggestions: false)
+
+      expect(page).not_to have_css ".suggest-classification"
+      expect(page).not_to have_css ".classification-suggestions-tags"
+    end
+
+    it "does not render suggestions UI when the form opts in and the feature is off" do
+      Setting["llm.provider"] = nil
+      Setting["llm.model"] = nil
+      Setting["llm.use_ai_classification_suggestions"] = nil
+
+      render_inline fields_component(ai_suggestions: true)
+
+      expect(page).not_to have_css ".suggest-classification"
+      expect(page).not_to have_css ".classification-suggestions-tags"
+    end
+
+    it "renders the suggest button and a hidden suggestions panel when enabled" do
+      enable_classification_suggestions!
+
+      render_inline fields_component(ai_suggestions: true)
+
+      expect(page).to have_css "button.suggest-classification"
+      expect(page).to have_css(
+        ".taggable-fields-heading-with-suggest h3 label",
+        text: "Tags"
+      )
+      expect(page).to have_css(
+        ".taggable-fields-heading-with-suggest button.suggest-classification"
+      )
+      expect(page).to have_css ".classification-suggestions-tags.classification-suggestions.hide"
+    end
+
+    it "renders suggest button beside the categories legend when categories are present" do
+      enable_classification_suggestions!
+
+      render_inline fields_component(
+        ai_suggestions: true,
+        categories: Tag.where(name: "Education")
+      )
+
+      expect(page).to have_css "fieldset.taggable-fields"
+      expect(page).to have_css(
+        "legend.taggable-fields-heading-with-suggest",
+        text: "Categories and tags"
+      )
+      expect(page).to have_css(
+        "legend.taggable-fields-heading-with-suggest button.suggest-classification"
+      )
+      expect(page).to have_css "button.suggest-classification", count: 1
+      expect(page).to have_css ".taggable-fields > legend:first-child"
+      expect(page).to have_css "legend:first-child ~ #tag-list-help-text"
+    end
   end
 end

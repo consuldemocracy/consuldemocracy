@@ -1,12 +1,13 @@
 es:
   classification_suggestions:
+    suggest_tags: Sugerir etiquetas
+    tags_title: Categorías y etiquetas sugeridas que se alinean con tu %{record}
+    sdgs_title: ODS y metas sugeridos que se alinean con tu %{record}
     accept_all: Aceptar todas
     close: Cerrar
     loading: Cargando…
     empty_tags: No hay sugerencias de categorías ni etiquetas para este borrador.
     empty_sdgs: No hay sugerencias de ODS para este borrador.
-    tags_title: Categorías y etiquetas sugeridas que se alinean con tu %{record}
-    sdgs_title: ODS y metas sugeridos que se alinean con tu %{record}
     tags_region: Categorías y etiquetas sugeridas
     sdgs_region: ODS y metas sugeridos
     errors:
