@@ -27,9 +27,10 @@
   <fieldset>
     <legend><%= t("shared.optional") %></legend>
 
-    <%= render Taggable::FieldsComponent.new(f, i18n_namespace: "debates.form") %>
+    <%= render Taggable::FieldsComponent.new(f, i18n_namespace: "debates.form",
+                                                ai_suggestions: true) %>
 
-    <%= render SDG::RelatedListSelectorComponent.new(f) %>
+    <%= render SDG::RelatedListSelectorComponent.new(f, ai_suggestions: true) %>
   </fieldset>
 
   <div class="actions">

@@ -1,13 +1,15 @@
 module Llm
   class Config
     class << self
-      def context
+      def context(request_timeout: nil)
         RubyLLM.context do |config|
           ENV["GOOGLE_APPLICATION_CREDENTIALS"] ||= Rails.application.secrets.google_application_credentials
 
           llm_secrets.compact_blank.each do |key, value|
             config.send("#{key}=", value)
           end
+
+          config.request_timeout = request_timeout if request_timeout
         end
       end
 
@@ -21,8 +23,12 @@ module Llm
         YAML.load_file("config/llm_prompts.yml", aliases: true)
       end
 
-      def chat(provider: llm_provider, model: llm_model)
-        context.chat(provider: provider, model: model)
+      def llm_provider
+        Setting["llm.provider"]&.downcase&.to_sym
+      end
+
+      def chat(provider: llm_provider, model: llm_model, request_timeout: nil)
+        context(request_timeout: request_timeout).chat(provider: provider, model: model)
       end
 
       def configured?
@@ -30,10 +36,6 @@ module Llm
       end
 
       private
-
-        def llm_provider
-          Setting["llm.provider"]&.downcase&.to_sym
-        end
 
         def llm_model
           Setting["llm.model"]
