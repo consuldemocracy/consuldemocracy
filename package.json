@@ -6,7 +6,7 @@
     "@rails/ujs": "^7.1.3-4",
     "billboard.js": "^3.18.0",
     "foundation-sites": "^6.8.1",
-    "jquery": "^4.0.0",
+    "jquery": "^4.1.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "markdown-it": "^14.3.3",
