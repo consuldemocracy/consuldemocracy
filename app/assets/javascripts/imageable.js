@@ -35,14 +35,6 @@
         $(this).closest(".direct-upload").remove();
       });
     },
-    imageSuggestionsParams: function(form, resourceType) {
-      var params;
-      params = form.serializeArray().filter(function(item) {
-        return item.name !== "_method";
-      });
-      params.push({ name: "resource_type", value: resourceType });
-      return $.param(params);
-    },
     initializeSuggestImage: function() {
       $("body").on("click", ".js-suggest-image", function() {
         var form, dataString, button, wrapper, resourceType;
@@ -54,13 +46,7 @@
         button.prop("disabled", true);
         button.addClass("is-loading");
 
-        if (typeof CKEDITOR !== "undefined") {
-          for (var name in CKEDITOR.instances) {
-            CKEDITOR.instances[name].updateElement();
-          }
-        }
-
-        dataString = App.Imageable.imageSuggestionsParams(form, resourceType);
+        dataString = App.DraftForm.serialize(form, resourceType);
         $.ajax({
           url: "/image_suggestions",
           type: "POST",
