@@ -29,6 +29,7 @@ sw:
       verification/residence:
         date_of_birth: "Siku ya kuzaliwa"
         document_type: "Aina ya nyaraka"
+        postal_code: "Msimbo wa Posta"
       verification/sms:
         confirmation_code: "Weka msimbo uliopokea kwenye rununu yako"
       officing/residence:
