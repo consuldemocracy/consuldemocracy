@@ -121,6 +121,56 @@ describe Api::ProposalsController do
       expect(Proposal.find(response.parsed_body["id"]).author).not_to eq web_user
       expect(Proposal.find(response.parsed_body["id"]).author.external_api_user_id).to eq "12345"
     end
+
+    it "answers JSON without an accept header" do
+      get "/api/proposals", headers: token_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "application/json"
+    end
+
+    it "answers JSON to the accept header browsers send" do
+      get "/api/proposals", headers: token_headers.merge(
+        "Accept" => "text/html,application/xhtml+xml,*/*;q=0.8"
+      )
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "application/json"
+      expect(response.body).not_to include("<html")
+    end
+
+    it "answers a form submission with the created proposal" do
+      expect do
+        post "/api/proposals",
+             headers: user_headers.merge("Accept" => "text/html"),
+             params: { proposal: valid_proposal_params }
+      end.to change(Proposal, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(response.media_type).to eq "application/json"
+      expect(Proposal.find(response.parsed_body["id"]).title).to eq "A great idea"
+    end
+
+    it "does not render HTML for a missing proposal" do
+      get "/api/proposals/0", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.media_type).to eq "application/json"
+      expect(response.body).not_to include("<html")
+    end
+
+    it "does not start a session" do
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(Array(response.headers["Set-Cookie"]).join).not_to include("_consul_session")
+    end
+
+    it "still starts a session on the website" do
+      get proposals_path
+
+      expect(Array(response.headers["Set-Cookie"]).join).to include("_consul_session")
+    end
   end
 
   describe "GET index" do

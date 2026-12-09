@@ -15,9 +15,14 @@ module Api::Base
     respond_to :json
 
     skip_before_action :authenticate_user!
+    prepend_before_action :prepare_api_request
 
     rescue_from AuthenticationError do |error|
       render json: { error: error.message }, status: error.status
+    end
+
+    rescue_from ActiveRecord::RecordNotFound do
+      render json: { error: "Not found." }, status: :not_found
     end
   end
 
@@ -28,6 +33,11 @@ module Api::Base
   end
 
   private
+
+    def prepare_api_request
+      request.session_options[:skip] = true
+      request.format = :json
+    end
 
     def detect_spam(...)
     end
