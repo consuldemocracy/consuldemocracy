@@ -39,5 +39,9 @@ class Api::Client < ApplicationRecord
         user.password = User.random_password
         user.terms_of_service = "1"
       end
+  rescue ActiveRecord::RecordInvalid => e
+    raise unless e.record.errors.of_kind?(:external_api_user_id, :taken)
+
+    users.find_by!(external_api_user_id: external_user_id)
   end
 end

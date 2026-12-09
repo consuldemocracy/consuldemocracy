@@ -110,6 +110,89 @@ describe Api::Client do
         thread.join
       end
     end
+
+    it "does not create two users when four requests overlap", :race_condition do
+      client
+      errors = []
+      mutex = Mutex.new
+
+      with_sleep_after_validations(User) do
+        4.times.map do
+          Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do
+              client.find_or_create_user!("same-citizen")
+            end
+          rescue StandardError => e
+            mutex.synchronize { errors << e }
+          end
+        end.each(&:join)
+      end
+
+      expect(errors).to be_empty
+      created = User.where(api_client: client, external_api_user_id: "same-citizen")
+      expect(created.count).to eq 1
+      expect(created.take.erased_at).to be(nil)
+    end
+
+    it "returns the user when four requests lose the uniqueness check", :race_condition do
+      client
+      waiting = Queue.new
+      release = Queue.new
+      callback = lambda do |user|
+        next unless user.external_api_user_id == "same-citizen" && !user.persisted?
+        next if Thread.current == Thread.main
+
+        waiting << true
+        release.pop
+      end
+      User.set_callback(:validation, :before, callback)
+
+      errors = Queue.new
+      threads = 4.times.map do
+        Thread.new do
+          ActiveRecord::Base.connection_pool.with_connection do
+            client.find_or_create_user!("same-citizen")
+          end
+        rescue StandardError => e
+          errors << e
+        end
+      end
+
+      4.times { waiting.pop }
+      client.find_or_create_user!("same-citizen")
+      4.times { release << true }
+      threads.each(&:join)
+
+      expect(errors.size).to eq 0
+      expect(User.where(api_client: client, external_api_user_id: "same-citizen").count).to eq 1
+    ensure
+      User.skip_callback(:validation, :before, callback)
+      if threads
+        4.times { release << true }
+        threads.each(&:join)
+      end
+    end
+
+    it "raises when the new user is invalid for another reason" do
+      allow(User).to receive(:random_password).and_return("a")
+
+      expect { client.find_or_create_user!("citizen-1") }
+        .to raise_error(ActiveRecord::RecordInvalid) do |invalid|
+          expect(invalid.record.errors.attribute_names).to include(:password)
+        end
+      expect(User.where(external_api_user_id: "citizen-1")).to be_empty
+    end
+
+    it "raises when the generated username is taken" do
+      create(:user, username: "TakenName")
+      allow(User).to receive(:random_username).and_return("TakenName")
+
+      expect { client.find_or_create_user!("citizen-1") }
+        .to raise_error(ActiveRecord::RecordInvalid) do |invalid|
+          expect(invalid.record.errors.attribute_names).to eq [:username]
+        end
+      expect(User.where(external_api_user_id: "citizen-1")).to be_empty
+    end
   end
 
   describe "destroy" do
