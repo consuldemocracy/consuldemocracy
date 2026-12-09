@@ -12,6 +12,14 @@ describe Api::ProposalsController do
     token_headers.merge("X-Client-User" => external_user_id).merge(extra)
   end
 
+  def enable_http_basic
+    secrets = Tenant.current_secrets.dup
+    secrets.http_basic_auth = true
+    secrets.http_basic_username = "staging"
+    secrets.http_basic_password = "staging-secret"
+    allow(Tenant).to receive(:current_secrets).and_return(secrets)
+  end
+
   def valid_proposal_params
     {
       title: "A great idea",
@@ -170,6 +178,57 @@ describe Api::ProposalsController do
       get proposals_path
 
       expect(Array(response.headers["Set-Cookie"]).join).to include("_consul_session")
+    end
+
+    it "accepts a bearer token when HTTP basic is enabled" do
+      enable_http_basic
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "application/json"
+      expect(response.headers["WWW-Authenticate"].to_s).not_to include("Basic")
+    end
+
+    it "does not answer the API with the HTTP basic challenge" do
+      enable_http_basic
+
+      get "/api/proposals", as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.media_type).to eq "application/json"
+      expect(response.body).not_to include("HTTP Basic")
+      expect(response.headers["WWW-Authenticate"].to_s).not_to include("Basic")
+    end
+
+    it "still requires HTTP basic on the website" do
+      enable_http_basic
+
+      get proposals_path
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["WWW-Authenticate"]).to include("Basic")
+    end
+
+    it "does not accept an API bearer token as HTTP basic on the website" do
+      enable_http_basic
+
+      get proposals_path, headers: token_headers
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["WWW-Authenticate"]).to include("Basic")
+    end
+
+    it "allows the website with the HTTP basic credentials" do
+      enable_http_basic
+      credentials = ActionController::HttpAuthentication::Basic.encode_credentials(
+        "staging",
+        "staging-secret"
+      )
+
+      get proposals_path, headers: { "Authorization" => credentials }
+
+      expect(response).to have_http_status(:ok)
     end
   end
 

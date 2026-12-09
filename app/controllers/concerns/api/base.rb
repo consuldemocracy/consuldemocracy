@@ -15,6 +15,7 @@ module Api::Base
     respond_to :json
 
     skip_before_action :authenticate_user!
+    skip_before_action :authenticate_http_basic
     prepend_before_action :prepare_api_request
 
     rescue_from AuthenticationError do |error|
