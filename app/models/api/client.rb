@@ -10,6 +10,7 @@ class Api::Client < ApplicationRecord
            foreign_key: :api_client_id,
            inverse_of: :client,
            dependent: :destroy
+  has_many :users, -> { with_hidden }, inverse_of: :api_client, dependent: :restrict_with_error
 
   validates :name, presence: true
   validates :scope, inclusion: { in: SCOPES }
@@ -28,5 +29,15 @@ class Api::Client < ApplicationRecord
 
   def writable?
     !read_only?
+  end
+
+  def find_or_create_user!(external_user_id)
+    users.find_by(external_api_user_id: external_user_id) ||
+      users.create_or_find_by!(external_api_user_id: external_user_id) do |user|
+        user.email = nil
+        user.username = User.random_username
+        user.password = User.random_password
+        user.terms_of_service = "1"
+      end
   end
 end

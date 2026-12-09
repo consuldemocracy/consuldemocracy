@@ -1165,6 +1165,30 @@ describe User do
       expect(user).to be_valid
       expect(user.email_required?).to be false
     end
+
+    it "is false for external API users, who still need a username" do
+      user = build(:user,
+                   username: "ApiCitizen",
+                   email: nil,
+                   api_client: create(:api_client),
+                   external_api_user_id: "citizen-1")
+
+      expect(user.email_required?).to be false
+      expect(user.username_required?).to be true
+      expect(user.erased?).to be false
+      expect(user).to be_valid
+    end
+
+    it "rejects an external API user without a username" do
+      user = build(:user,
+                   username: nil,
+                   email: nil,
+                   api_client: create(:api_client),
+                   external_api_user_id: "citizen-1")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:username]).to be_present
+    end
   end
 
   describe "#interests" do

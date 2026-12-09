@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "shared_extensions.pg_trgm"
@@ -1644,6 +1644,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_100002) do
     t.integer "failed_attempts", default: 0, null: false
     t.datetime "locked_at", precision: nil
     t.string "unlock_token"
+    t.bigint "api_client_id"
+    t.string "external_api_user_id"
+    t.index ["api_client_id", "external_api_user_id"], name: "index_users_on_api_client_id_and_external_api_user_id", unique: true, where: "(api_client_id IS NOT NULL)"
+    t.index ["api_client_id"], name: "index_users_on_api_client_id"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["date_of_birth"], name: "index_users_on_date_of_birth"
     t.index ["email"], name: "index_users_on_email", unique: true
@@ -1832,6 +1836,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_100002) do
   add_foreign_key "related_content_scores", "related_contents"
   add_foreign_key "related_content_scores", "users"
   add_foreign_key "sdg_managers", "users"
+  add_foreign_key "users", "api_clients"
   add_foreign_key "users", "geozones"
   add_foreign_key "valuators", "users"
 end
