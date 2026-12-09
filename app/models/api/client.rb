@@ -26,7 +26,11 @@ class Api::Client < ApplicationRecord
         terms_of_service: "1"
       )
       user.external_identities.build(client: self, external_id: external_id)
-      user.save!
+      ActiveRecord::Base.transaction(requires_new: true) do
+        user.save!
+      end
       user
+    rescue ActiveRecord::RecordNotUnique
+      external_identities.find_by!(external_id: external_id).user
     end
 end
