@@ -64,7 +64,7 @@ fa:
         submit_button: ذخیره تغییرات
       show_link: مشاهده بحث
     form:
-      tags_instructions: برچسب این بحث.
+      tags_instructions: "برچسب این بحث."
       tags_placeholder: "برچسبهایی را که میخواهید از آن استفاده کنید، با کاما ('،') جدا کنید"
     index:
       featured_debates: "ویژه\n"

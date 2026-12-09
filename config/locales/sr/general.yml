@@ -81,7 +81,7 @@ sr:
         submit_button: Сачувајте измене
       show_link: Видите расправу
     form:
-      tags_instructions: Ознака ове расправе.
+      tags_instructions: "Ознака ове расправе."
       tags_placeholder: "Унесите ознаке које желите да користите, одвојене зарезима (',')"
     index:
       featured_debates: Истакнуто

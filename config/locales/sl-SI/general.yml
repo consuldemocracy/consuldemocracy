@@ -64,7 +64,7 @@ sl:
         submit_button: Shrani spremembe
       show_link: Poglej razpravo
     form:
-      tags_instructions: Dodaj oznake tej razpravi.
+      tags_instructions: "Dodaj oznake tej razpravi."
       tags_placeholder: "Vnesi oznake, ki jih želiš uporabiti, in jih loči z vejico (',')"
     index:
       featured_debates: Izpostavljeno

@@ -69,7 +69,7 @@ zh-TW:
         submit_button: 儲存更改
       show_link: 查看辯論
     form:
-      tags_instructions: 為此辯論加標籤。
+      tags_instructions: "為此辯論加標籤。"
       tags_placeholder: "輸入您要用的標籤，以逗號分隔 (',')"
     index:
       featured_debates: 特色

@@ -78,7 +78,7 @@ ru:
         submit_button: Сохранить изменения
       show_link: Просмотреть дебаты
     form:
-      tags_instructions: Пометить эти дебаты.
+      tags_instructions: "Пометить эти дебаты."
       tags_placeholder: "Введите метки, которые вы бы хотели использовать, разделенные запятыми (',')"
     index:
       featured_debates: Особенные

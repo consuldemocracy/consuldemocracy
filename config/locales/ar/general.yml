@@ -91,7 +91,7 @@ ar:
         submit_button: حفظ التغييرات
       show_link: عرض المناقشة
     form:
-      tags_instructions: ضع علامة على هذا النقاش.
+      tags_instructions: "ضع علامة على هذا النقاش."
       tags_placeholder: "ادخل العلامات التي ترغب في استخدامها، مفصولة بفواصل (',')"
     index:
       featured_debates: مميز
