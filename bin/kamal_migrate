@@ -9,6 +9,8 @@ class KamalMigrate < Kamal::Cli::App
   def migrate
     pre_connect_if_required
 
+    verify_secrets_file!
+
     on_roles(KAMAL.roles, hosts: KAMAL.app_hosts) do |host, role|
       app = KAMAL.app(role: role, host: host)
 
@@ -23,6 +25,26 @@ class KamalMigrate < Kamal::Cli::App
 
     exec("bin/rails db:migrate")
   end
+
+  private
+
+    def verify_secrets_file!
+      secrets_volume = Array(KAMAL.config.raw_config.volumes).find do |volume|
+        volume.split(":")[1] == "/var/www/consul/config/secrets.yml"
+      end
+
+      return unless secrets_volume
+
+      remote_secrets_path = secrets_volume.split(":").first
+
+      on(KAMAL.app_hosts) do |host|
+        unless test(:test, "-f", remote_secrets_path)
+          raise Kamal::ConfigurationError,
+                "Missing secrets file on #{host} at #{remote_secrets_path}. " \
+                "Create it from config/secrets.yml.example before deploying."
+        end
+      end
+    end
 end
 
 KamalMigrate.start(ARGV) if $PROGRAM_NAME == __FILE__

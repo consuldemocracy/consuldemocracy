@@ -41,12 +41,13 @@ env:
     DB_HOST: <%= ENV.fetch("DB_HOST") %>
     PGUSER: <%= ENV.fetch("PGUSER") %>
     PGDATABASE: <%= ENV.fetch("PGDATABASE") %>
-    MAILER_DELIVERY_METHOD: smtp
-    SMTP_ADDRESS: <%= ENV.fetch("SMTP_ADDRESS") %>
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
+    MAILER_DELIVERY_METHOD: <%= ENV.fetch("MAILER_DELIVERY_METHOD", "smtp") %>
+    SMTP_ADDRESS: <%= ENV.fetch("SMTP_ADDRESS", "") %>
     SMTP_PORT: <%= ENV.fetch("SMTP_PORT", "587") %>
-    SMTP_DOMAIN: <%= ENV.fetch("SMTP_DOMAIN") %>
-    SMTP_AUTHENTICATION: plain
-    SMTP_ENABLE_STARTTLS_AUTO: "true"
+    SMTP_DOMAIN: <%= ENV.fetch("SMTP_DOMAIN", "") %>
+    SMTP_AUTHENTICATION: <%= ENV.fetch("SMTP_AUTHENTICATION", "plain") %>
+    SMTP_ENABLE_STARTTLS_AUTO: <%= ENV.fetch("SMTP_ENABLE_STARTTLS_AUTO", "true") %>
   secret:
     - SECRET_KEY_BASE
     - PGPASSWORD
@@ -55,6 +56,7 @@ env:
 
 volumes:
   - "<%= ENV.fetch("STORAGE_VOLUME") %>:/var/www/consul/storage"
+  - "<%= ENV.fetch("SECRETS_FILE") %>:/var/www/consul/config/secrets.yml:ro"
 
 accessories:
   db:
@@ -74,7 +76,7 @@ accessories:
       restart: unless-stopped
   memcached:
     image: memcached:1.6-alpine
-    host: <%= ENV.fetch("APP_HOST") %>
+    host: <%= ENV.fetch("DEPLOY_HOST") %>
     cmd: >-
       memcached
       -p <%= ENV.fetch("MEMCACHED_PORT", "11211") %>
