@@ -84,11 +84,13 @@ class User < ApplicationRecord
   has_many :related_contents, foreign_key: :author_id, inverse_of: :author, dependent: nil
   has_many :topics, foreign_key: :author_id, inverse_of: :author
   belongs_to :geozone
+  belongs_to :api_client, class_name: "Api::Client", inverse_of: :users, optional: true
 
   validates :username, presence: true, if: :username_required?
   validates :username, uniqueness: { scope: :registering_with_oauth }, if: :username_required?
   validates :document_number, uniqueness: { scope: :document_type, conditions: -> { with_hidden }},
                               allow_nil: true
+  validates :external_api_user_id, uniqueness: { scope: :api_client_id }, allow_nil: true
 
   validate :validate_username_length
 
@@ -427,7 +429,7 @@ class User < ApplicationRecord
   end
 
   def email_required?
-    !erased? && (unverified? || registering_from_web)
+    !erased? && api_client_id.blank? && (unverified? || registering_from_web)
   end
 
   def locale
@@ -510,6 +512,10 @@ class User < ApplicationRecord
     else
       { digit: 0, lower: 0, symbol: 0, upper: 0 }
     end
+  end
+
+  def self.random_username
+    SecureRandom.base58(20)
   end
 
   def self.random_password

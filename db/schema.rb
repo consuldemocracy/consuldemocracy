@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_212245) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "shared_extensions.pg_trgm"
@@ -94,6 +94,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212245) do
     t.integer "user_id"
     t.string "description"
     t.index ["user_id"], name: "index_administrators_on_user_id"
+  end
+
+  create_table "api_clients", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "scope", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "api_tokens", force: :cascade do |t|
+    t.bigint "api_client_id", null: false
+    t.string "name"
+    t.string "token_digest", null: false
+    t.datetime "expires_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["api_client_id"], name: "index_api_tokens_on_api_client_id"
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
   end
 
   create_table "audits", id: :serial, force: :cascade do |t|
@@ -1625,6 +1644,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212245) do
     t.integer "failed_attempts", default: 0, null: false
     t.datetime "locked_at", precision: nil
     t.string "unlock_token"
+    t.bigint "api_client_id"
+    t.string "external_api_user_id"
+    t.index ["api_client_id", "external_api_user_id"], name: "index_users_on_api_client_id_and_external_api_user_id", unique: true, where: "(api_client_id IS NOT NULL)"
+    t.index ["api_client_id"], name: "index_users_on_api_client_id"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["date_of_birth"], name: "index_users_on_date_of_birth"
     t.index ["email"], name: "index_users_on_email", unique: true
@@ -1765,6 +1788,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212245) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "administrators", "users"
+  add_foreign_key "api_tokens", "api_clients"
   add_foreign_key "budget_administrators", "administrators"
   add_foreign_key "budget_administrators", "budgets"
   add_foreign_key "budget_headings", "geozones"
@@ -1812,6 +1836,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_212245) do
   add_foreign_key "related_content_scores", "related_contents"
   add_foreign_key "related_content_scores", "users"
   add_foreign_key "sdg_managers", "users"
+  add_foreign_key "users", "api_clients"
   add_foreign_key "users", "geozones"
   add_foreign_key "valuators", "users"
 end
