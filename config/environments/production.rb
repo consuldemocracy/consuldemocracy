@@ -82,12 +82,26 @@ Rails.application.configure do
   config.action_mailer.raise_delivery_errors = true
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: Rails.application.secrets.server_name }
+  config.action_mailer.default_url_options = {
+    host: Rails.application.secrets.server_name.presence || ENV["APP_HOST"].presence
+  }
 
-  # Configure your SMTP service credentials in secrets.yml
+  # Configure your SMTP service credentials in secrets.yml, or fall back to
+  # environment variables (for example, in containerized deployments).
   if Rails.application.secrets.smtp_settings
     config.action_mailer.delivery_method = Rails.application.secrets.mailer_delivery_method || :smtp
     config.action_mailer.smtp_settings = Rails.application.secrets.smtp_settings
+  elsif ENV["SMTP_ADDRESS"].present?
+    config.action_mailer.delivery_method = ENV["MAILER_DELIVERY_METHOD"].presence&.to_sym || :smtp
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"],
+      port: ENV.fetch("SMTP_PORT", 587).to_i,
+      domain: ENV["SMTP_DOMAIN"].presence,
+      user_name: ENV["SMTP_USERNAME"].presence,
+      password: ENV["SMTP_PASSWORD"].presence,
+      authentication: (ENV["SMTP_AUTHENTICATION"].presence || "plain" if ENV["SMTP_USERNAME"].present?),
+      enable_starttls_auto: ENV.fetch("SMTP_ENABLE_STARTTLS_AUTO", "true") == "true"
+    }.compact
   end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to

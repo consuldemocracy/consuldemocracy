@@ -1,26 +1,30 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  host: <%= ENV["DB_HOST"].presence || "localhost" %>
+  host: <%= ENV["DB_HOST"].presence || ENV["PGHOST"].presence || "localhost" %>
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   schema_search_path: "public,shared_extensions"
   username: <%= ENV["PGUSER"].presence %>
   password: <%= ENV["PGPASSWORD"].presence || ENV["POSTGRES_PASSWORD"].presence %>
 
-development: &development
+development:
   <<: *default
   database: consul_development
 
-# The staging, preproduction and production dbs are only needed
-# for running rake assets:precompile locally before deploying
+# The staging, preproduction and production dbs default to environment-specific
+# names (or PGDATABASE when set) so rake assets:precompile works locally while
+# containerized deployments connect to the configured database.
 staging:
-  <<: *development
+  <<: *default
+  database: <%= ENV["PGDATABASE"].presence || "consul_staging" %>
 
 preproduction:
-  <<: *development
+  <<: *default
+  database: <%= ENV["PGDATABASE"].presence || "consul_preproduction" %>
 
 production:
-  <<: *development
+  <<: *default
+  database: <%= ENV["PGDATABASE"].presence || "consul_production" %>
 
 test:
   <<: *default
