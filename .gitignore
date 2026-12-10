@@ -5,8 +5,11 @@
 #   git config --global core.excludesfile '~/.gitignore_global'
 
 # Confidential information
+/.env*
+!/.env.example
 /config/database.yml
 /config/secrets.yml
+/config/secrets.*.yml
 /config/deploy-secrets.yml
 /config/maintenance.yml
 
