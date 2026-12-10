@@ -41,7 +41,8 @@ COPY Gemfile Gemfile.lock Gemfile_custom ./
 COPY .ruby-version ./
 
 RUN test "$(cat .ruby-version)" = "${RUBY_VERSION}" \
-    && bundle install --jobs=4 --retry=3
+    && bundle install --jobs=4 --retry=3 \
+    && rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
 
 # Install JavaScript dependencies.
 COPY package.json package-lock.json ./
@@ -61,7 +62,8 @@ RUN cp config/database.yml.example config/database.yml
 # Compile assets without requiring production credentials or database initialisation.
 RUN APARTMENT_DISABLE_INIT=true \
     SECRET_KEY_BASE_DUMMY=1 \
-    bundle exec rails assets:precompile
+    bundle exec rails assets:precompile \
+    && rm -rf node_modules tmp/cache
 
 
 # ------------------------------------------------------------
