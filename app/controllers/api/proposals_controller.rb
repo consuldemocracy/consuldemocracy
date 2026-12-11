@@ -3,4 +3,9 @@ class Api::ProposalsController < ProposalsController
 
   def show
   end
+
+  private
+
+    def load_featured
+    end
 end
