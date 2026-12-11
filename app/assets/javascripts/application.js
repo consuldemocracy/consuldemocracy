@@ -132,6 +132,7 @@ var initialize_modules = function() {
   App.AdminVotationTypesFields.initialize();
   App.AdminMenu.initialize();
   App.BudgetsResultsShow.initialize();
+  App.AdminSensemakerScripts.initialize();
   App.BudgetHideMoney.initialize();
   App.ManagementPrint.initialize();
   App.PollsForm.initialize();
