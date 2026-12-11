@@ -266,6 +266,77 @@ describe Api::ProposalsController do
       expect(response.parsed_body.count).to eq 3
       expect(response.parsed_body.map { it[:title] }).to match_array titles
     end
+
+    it "includes proposals featured on the website" do
+      Setting["feature.featured_proposals"] = true
+      Setting["featured_proposals_number"] = 3
+      create(:proposal, title: "Featured catalogue title")
+      create(:proposal, title: "Ordinary catalogue title")
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response.parsed_body.map { it[:title] }).to match_array [
+        "Featured catalogue title",
+        "Ordinary catalogue title"
+      ]
+    end
+
+    it "orders featured proposals with the rest of the catalogue" do
+      Setting["feature.featured_proposals"] = true
+      Setting["featured_proposals_number"] = 1
+      first = create(:proposal, title: "First by hot score title")
+      featured = create(:proposal, title: "Featured by confidence title")
+      first.update_columns(hot_score: 50, confidence_score: 1, cached_votes_up: 1)
+      featured.update_columns(hot_score: 1, confidence_score: 100, cached_votes_up: 10)
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response.parsed_body.map { it[:title] }).to eq [
+        "First by hot score title",
+        "Featured by confidence title"
+      ]
+
+      get "/api/proposals", params: { order: "confidence_score" }, headers: token_headers, as: :json
+
+      expect(response.parsed_body.map { it[:title] }).to eq [
+        "Featured by confidence title",
+        "First by hot score title"
+      ]
+    end
+
+    it "paginates featured proposals in their catalogue position" do
+      Setting["feature.featured_proposals"] = true
+      Setting["featured_proposals_number"] = 1
+      per_page = 2
+      allow(Proposal).to receive(:default_per_page).and_return(per_page)
+      featured = create(:proposal, title: "Featured by confidence title")
+      middle = create(:proposal, title: "Middle by hot score title")
+      first = create(:proposal, title: "First by hot score title")
+      featured.update_columns(hot_score: 1, confidence_score: 100, cached_votes_up: 10)
+      middle.update_columns(hot_score: 10, confidence_score: 1, cached_votes_up: 0)
+      first.update_columns(hot_score: 50, confidence_score: 1, cached_votes_up: 0)
+
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response.parsed_body.map { it[:title] }).to eq [
+        "First by hot score title",
+        "Middle by hot score title"
+      ]
+
+      get "/api/proposals", params: { page: 2 }, headers: token_headers, as: :json
+
+      expect(response.parsed_body.map { it[:title] }).to eq ["Featured by confidence title"]
+    end
+
+    it "includes a selected proposal featured on the website" do
+      Setting["feature.featured_proposals"] = true
+      Setting["featured_proposals_number"] = 1
+      create(:proposal, :selected, title: "Selected catalogue title")
+
+      get "/api/proposals", params: { selected: "1" }, headers: token_headers, as: :json
+
+      expect(response.parsed_body.map { it[:title] }).to eq ["Selected catalogue title"]
+    end
   end
 
   describe "GET show" do
@@ -536,7 +607,8 @@ describe Api::ProposalsController do
 
         expect(response).to have_http_status(:created)
         expect(proposal.reload.cached_votes_up).to eq 1
-        expect(Api::ExternalIdentity.find_by!(client: client, external_id: "12345").user.verified_at).to be(nil)
+        expect(Api::ExternalIdentity.find_by!(client: client, external_id: "12345").user.verified_at)
+          .to be(nil)
       end
     end
   end
