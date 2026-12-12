@@ -4,8 +4,8 @@
     initialize: function() {
       $("form#new_legislation_answer input.button").hide();
       $("form#new_legislation_answer input[type=radio]").on({
-        click: function() {
-          $("form#new_legislation_answer").submit();
+        change: function() {
+          this.form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
         }
       });
       $("form#draft_version_go_to_version input.button").hide();
