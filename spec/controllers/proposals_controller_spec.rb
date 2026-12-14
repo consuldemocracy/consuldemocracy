@@ -47,6 +47,17 @@ describe ProposalsController do
     end
   end
 
+  describe "locale" do
+    it "stores a signed-in user's locale on the website" do
+      user = create(:user, locale: "en")
+      sign_in user
+
+      get :index, params: { locale: "es" }
+
+      expect(user.reload.locale).to eq "es"
+    end
+  end
+
   describe "POST create" do
     it "assigns the responsible name to the proposal" do
       sign_in(create(:user, document_number: "13572468A"))
