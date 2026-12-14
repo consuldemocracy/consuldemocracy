@@ -122,6 +122,56 @@ describe Api::ProposalsController do
       expect(Proposal.find(response.parsed_body["id"]).author.external_identities.where(external_id: "12345"))
         .to exist
     end
+
+    it "answers JSON without an accept header" do
+      get "/api/proposals", headers: token_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "application/json"
+    end
+
+    it "answers JSON to the accept header browsers send" do
+      get "/api/proposals", headers: token_headers.merge(
+        "Accept" => "text/html,application/xhtml+xml,*/*;q=0.8"
+      )
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq "application/json"
+      expect(response.body).not_to include("<html")
+    end
+
+    it "answers a form submission with the created proposal" do
+      expect do
+        post "/api/proposals",
+             headers: user_headers.merge("Accept" => "text/html"),
+             params: { proposal: valid_proposal_params }
+      end.to change(Proposal, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(response.media_type).to eq "application/json"
+      expect(Proposal.find(response.parsed_body["id"]).title).to eq "A great idea"
+    end
+
+    it "does not render HTML for a missing proposal" do
+      get "/api/proposals/0", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.media_type).to eq "application/json"
+      expect(response.body).not_to include("<html")
+    end
+
+    it "does not start a session" do
+      get "/api/proposals", headers: token_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(Array(response.headers["Set-Cookie"]).join).not_to include("_consul_session")
+    end
+
+    it "still starts a session on the website" do
+      get proposals_path
+
+      expect(Array(response.headers["Set-Cookie"]).join).to include("_consul_session")
+    end
   end
 
   describe "GET index" do
@@ -134,6 +184,17 @@ describe Api::ProposalsController do
       expect(user.username).not_to include("external-citizen-99")
       expect(user.email).to be(nil)
       expect(user.erased?).to be false
+    end
+
+    it "persists verification on a read" do
+      get "/api/proposals",
+          headers: user_headers("12345", "X-Client-User-Verified" => "true"),
+          as: :json
+
+      user = Api::ExternalIdentity.find_by!(client: client, external_id: "12345").user
+
+      expect(response).to have_http_status(:ok)
+      expect(user.verified_at).to be_present
     end
 
     it "lists all proposals" do
@@ -157,6 +218,43 @@ describe Api::ProposalsController do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["id"]).to be_present
       expect(response.parsed_body["title"]).to be_present
+    end
+  end
+
+  describe "locale" do
+    it "translates a proposal without storing the locale" do
+      proposal = create(:proposal, title: "English title", summary: "English summary")
+      I18n.with_locale(:es) do
+        proposal.update!(title: "Título en español", summary: "Resumen en español")
+      end
+      user = client.find_or_create_user!("12345")
+      user.update!(locale: "fr")
+
+      get "/api/proposals/#{proposal.id}?locale=es", headers: user_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["title"]).to eq "Título en español"
+      expect(user.reload.locale).to eq "fr"
+
+      get "/api/proposals/#{proposal.id}", headers: user_headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["title"]).to eq "English title"
+      expect(user.reload.locale).to eq "fr"
+    end
+
+    it "does not store the locale when supporting a proposal" do
+      proposal = create(:proposal)
+      user = client.find_or_create_user!("12345")
+      user.update!(locale: "fr")
+
+      post "/api/proposals/#{proposal.id}/vote?locale=es",
+           headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(proposal.reload.votes_for.count).to eq 1
+      expect(user.reload.locale).to eq "fr"
+      expect(user.verified_at).to be_present
     end
   end
 
@@ -441,8 +539,11 @@ describe Api::ProposalsController do
         post "/api/proposals/#{draft.id}/vote",
              headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
 
+        user = Api::ExternalIdentity.find_by!(client: client, external_id: "12345").user
+
         expect(response).to have_http_status(:forbidden)
         expect(draft.reload.cached_votes_up).to eq 0
+        expect(user.verified_at).to be_present
       end
 
       it "does not support an archived proposal" do
