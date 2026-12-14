@@ -636,6 +636,7 @@ describe Api::ProposalsController do
         expect(user.email).to be(nil)
         expect(user.erased?).to be false
         expect(proposal.reload.voters).to include(user)
+        expect(Follow.where(user: user, followable: proposal).count).to eq 1
       end
 
       it "keeps the verification when the access level is reduced" do
@@ -672,7 +673,8 @@ describe Api::ProposalsController do
         user = Api::ExternalIdentity.find_by!(client: client, external_id: "12345").user
 
         expect(response).to have_http_status(:forbidden)
-        expect(draft.reload.cached_votes_up).to eq 0
+        expect(draft.reload.votes_for.count).to eq 0
+        expect(Follow.where(followable: draft)).to be_empty
         expect(user.verified_at).to be_present
       end
 
@@ -682,7 +684,13 @@ describe Api::ProposalsController do
         post "/api/proposals/#{archived.id}/vote",
              headers: user_headers("12345", "X-Client-User-Verified" => "true"), as: :json
 
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]["base"]).to eq [
+          "This proposal has been archived and can't collect supports."
+        ]
         expect(archived.reload.votes_for.count).to eq 0
+        expect(archived.cached_votes_up).to eq 0
+        expect(Follow.where(followable: archived)).to be_empty
       end
     end
   end

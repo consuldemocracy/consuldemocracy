@@ -27,6 +27,22 @@ describe ProposalsController do
     end
   end
 
+  describe "POST vote" do
+    render_views
+
+    it "registers the website support and its follow" do
+      user = create(:user, :level_three)
+      proposal = create(:proposal)
+      sign_in user
+
+      post :vote, params: { id: proposal.id }, xhr: true
+
+      expect(response.media_type).to eq "text/javascript"
+      expect(proposal.reload.votes_for.where(voter: user).count).to eq 1
+      expect(Follow.where(user: user, followable: proposal).count).to eq 1
+    end
+  end
+
   describe "PATCH update" do
     it "does not delete other proposal's map location" do
       proposal = create(:proposal)
