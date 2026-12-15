@@ -1,6 +1,8 @@
 require "rails_helper"
 
 describe Api::ProposalsController do
+  include OpenapiContract
+
   let(:client) { create(:api_client) }
   let(:token) { create(:api_token, client: client) }
 
@@ -36,6 +38,7 @@ describe Api::ProposalsController do
 
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body["error"]).to be_present
+      assert_openapi_conform(status: 401)
     end
 
     it "rejects requests with an unknown token" do
@@ -165,6 +168,7 @@ describe Api::ProposalsController do
       expect(response).to have_http_status(:not_found)
       expect(response.media_type).to eq "application/json"
       expect(response.body).not_to include("<html")
+      assert_openapi_conform(status: 404)
     end
 
     it "does not start a session" do
@@ -264,6 +268,7 @@ describe Api::ProposalsController do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.count).to eq 3
       expect(response.parsed_body.map { it[:title] }).to match_array titles
+      assert_openapi_conform(status: 200)
     end
 
     it "includes proposals featured on the website" do
@@ -295,12 +300,13 @@ describe Api::ProposalsController do
         "Featured by confidence title"
       ]
 
-      get "/api/proposals", params: { order: "confidence_score" }, headers: token_headers, as: :json
+      get "/api/proposals", params: { order: "confidence_score" }, headers: token_headers
 
       expect(response.parsed_body.map { it[:title] }).to eq [
         "Featured by confidence title",
         "First by hot score title"
       ]
+      assert_openapi_conform(status: 200)
     end
 
     it "paginates featured proposals in their catalogue position" do
@@ -322,9 +328,10 @@ describe Api::ProposalsController do
         "Middle by hot score title"
       ]
 
-      get "/api/proposals", params: { page: 2 }, headers: token_headers, as: :json
+      get "/api/proposals", params: { page: 2 }, headers: token_headers
 
       expect(response.parsed_body.map { it[:title] }).to eq ["Featured by confidence title"]
+      assert_openapi_conform(status: 200)
     end
 
     it "includes a selected proposal featured on the website" do
@@ -332,9 +339,10 @@ describe Api::ProposalsController do
       Setting["featured_proposals_number"] = 1
       create(:proposal, :selected, title: "Selected catalogue title")
 
-      get "/api/proposals", params: { selected: "1" }, headers: token_headers, as: :json
+      get "/api/proposals", params: { selected: "1" }, headers: token_headers
 
       expect(response.parsed_body.map { it[:title] }).to eq ["Selected catalogue title"]
+      assert_openapi_conform(status: 200)
     end
   end
 
@@ -345,6 +353,7 @@ describe Api::ProposalsController do
       get "/api/proposals/#{proposal.id}", headers: token_headers, as: :json
 
       expect(response).to have_http_status(:ok)
+      assert_openapi_conform(status: 200)
       expect(response.parsed_body["id"]).to be_present
       expect(response.parsed_body["title"]).to be_present
     end
@@ -394,6 +403,7 @@ describe Api::ProposalsController do
       post "/api/proposals", headers: user_headers, params: { proposal: valid_proposal_params }, as: :json
 
       expect(response).to have_http_status(:forbidden)
+      assert_openapi_conform(status: 403)
     end
 
     it "forbids voting" do
@@ -421,6 +431,7 @@ describe Api::ProposalsController do
         expect(response).to have_http_status(:created)
         expect(response.parsed_body["id"]).to be_present
         expect(response.parsed_body["title"]).to eq "A great idea"
+        assert_openapi_conform(status: 201)
       end
 
       it "lazily creates an active user without email" do
@@ -627,6 +638,7 @@ describe Api::ProposalsController do
 
         expect(response).to have_http_status(:created)
         expect(response.parsed_body["cached_votes_up"]).to eq 1
+        assert_openapi_conform(status: 201)
         user = User.find_by(api_client: client, external_api_user_id: "12345")
         expect(user.verified_at).to be_present
         expect(user.level_three_verified?).to be true
@@ -686,6 +698,7 @@ describe Api::ProposalsController do
         expect(response.parsed_body["errors"]["base"]).to eq [
           "This proposal has been archived and can't collect supports."
         ]
+        assert_openapi_conform(status: 422)
         expect(archived.reload.votes_for.count).to eq 0
         expect(archived.cached_votes_up).to eq 0
         expect(Follow.where(followable: archived)).to be_empty
@@ -703,6 +716,7 @@ describe Api::ProposalsController do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["title"]).to eq "Update!"
+      assert_openapi_conform(status: 200)
     end
 
     it "adds a new translation when using a different locale" do
@@ -757,6 +771,7 @@ describe Api::ProposalsController do
 
       expect(response).to have_http_status(:forbidden)
       expect(response.parsed_body["error"]).to include "You do not have permission"
+      assert_openapi_conform(status: 403)
     end
   end
 
@@ -771,6 +786,7 @@ describe Api::ProposalsController do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["retired_explanation"]).to eq "Submitted twice."
+      assert_openapi_conform(status: 200)
     end
 
     it "does not retire a proposal without a reason" do
@@ -780,6 +796,7 @@ describe Api::ProposalsController do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["errors"]).to be_present
+      assert_openapi_conform(status: 422)
     end
 
     it "forbids access to other users" do
@@ -802,6 +819,7 @@ describe Api::ProposalsController do
       patch "/api/proposals/#{proposal.id}/publish", headers: user_headers, as: :json
 
       expect(response).to have_http_status(:ok)
+      assert_openapi_conform(status: 200)
     end
 
     it "forbids access to other users" do

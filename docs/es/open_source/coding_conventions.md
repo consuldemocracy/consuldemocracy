@@ -12,6 +12,17 @@ Una limitación que tenemos en la actualidad es que hay dos reglas de Rubocop (e
 
 Si tu editor no ofrece soporte para estos linters, puedes ejecutar la orden `bundle exec pronto run`, que analizará los cambios que hay en tu rama actual, con lo que es considerablemente más rápido que ejecutar las órdenes que analizan todos los ficheros del proyecto.
 
+### Contrato OpenAPI de propuestas
+
+La API REST de propuestas está descrita a mano en `doc/openapi.yaml`. Las pull requests comprueban ese fichero con Redocly CLI 2.93.0, usando la versión de Node de `.node-version`. El HTML se genera a partir del mismo fichero y no se guarda en Git. Para validar el contrato y generar el HTML en local:
+
+```bash
+npx --yes @redocly/cli@2.93.0 lint doc/openapi.yaml
+npx --yes @redocly/cli@2.93.0 build-docs doc/openapi.yaml --output tmp/proposals-api.html
+```
+
+Los request specs comprueban las respuestas de las siete operaciones contra este fichero.
+
 ## Más allá de los linters
 
 Los linters no pueden comprobar todas las convenciones de código que seguimos. Además, hay código antiguo que no sigue estas convenciones, con lo que a veces te será difícil saber qué camino tomar.

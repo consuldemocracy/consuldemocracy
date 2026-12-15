@@ -1,819 +1,839 @@
----
-openapi: 3.2.0
+openapi: 3.1.0
 info:
-  title: consul
-  version: 1.0.0
-servers: []
+  title: CONSUL Democracy Proposals API
+  version: current
+  license:
+    name: GNU Affero General Public License v3.0
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+  description: |
+    HTTP API for proposals, as implemented today. It has seven operations:
+    list, show, create, update, publish, retire and support.
+
+    Authenticate every request with `Authorization: Bearer <token>`. The
+    token belongs to one API client and is stored only in that tenant. A
+    missing, unknown, revoked or expired token, or a token from another
+    tenant, responds with 401. The message is the fixed English sentence
+    `Invalid API token.`
+
+    The scope is a property of the client, not a value sent on the request:
+
+    - `read_only` reads the catalogue and one proposal. It does not create
+      users. `X-Client-User` is ignored. A write responds with 403.
+    - `read_write` creates, updates, publishes and retires proposals.
+      `X-Client-User` is required on every request that is not a GET. A
+      missing or blank value responds with 401 and the fixed English
+      sentence `The X-Client-User header is required to identify the user.`
+      This scope cannot mark the user as verified. Supporting a proposal is
+      allowed only when that user is already verified, or when the site
+      skips verification.
+    - `read_write_verified` has the same writes. `X-Client-User-Verified`
+      with the value `true`, in any letter case, stores `verified_at` the
+      first time it is sent for that user. Any other value is ignored.
+      A verified user can support a published proposal.
+
+    On GET, `X-Client-User` is optional. A writable client uses it to find
+    or create the external user. An erased or blocked user receives 403 on
+    any request that identifies them, with the fixed English sentence
+    `This user cannot use the API.`
+
+    `POST /api/proposals` stores a draft. A draft can be read by id and is
+    left out of the catalogue until `PATCH /api/proposals/{id}/publish`.
+    The JSON payload does not include the author, the publication state or
+    the selected flag, so a draft and a published proposal look the same in
+    the body. Retirement is visible through `retired_at`.
+
+    These operations require the proposals feature. When that feature is
+    disabled, Rails responds with its public 403 page, not the JSON error
+    object described below.
+
+    Request and response bodies are JSON. A successful response uses the
+    proposal object described here. Validation messages and the message for
+    an archived support follow the request locale. Permission messages from
+    the ability layer do too. The 401 text, the not-found text and the
+    erased-user text do not.
+servers:
+  - url: /
+tags:
+  - name: Proposals
+    description: Read and write proposals, publish or retire them, and support them.
+security:
+  - bearerAuth: []
 paths:
-  "/proposals":
+  /api/proposals:
     get:
-      summary: index
-      tags:
-      - Proposal
+      operationId: listProposals
+      tags: [Proposals]
+      summary: List proposals in the public catalogue
+      description: |
+        Returns one page of proposals. The body is the array for that page.
+        There is no total and no pagination object.
+
+        The default catalogue is published, not retired, not archived and
+        not selected. Featured proposals stay in that list. Drafts are
+        omitted. A hidden proposal is omitted.
+
+        `order` selects a sort. Any value outside the recognized list is
+        accepted and ignored, and `hot_score` is used. `relevance` is kept
+        only when `search` is present; otherwise it is ignored.
+        `recommendations` is kept only when recommendations are enabled and
+        the identified user still wants them. In that case the list is that
+        user's recommendations, not the whole catalogue sorted another way:
+        proposals tagged with the user's interests, written by someone else,
+        not yet successful, and not already supported, followed or archived.
+        A new API user has no interests, so that list is empty.
+        `archival_date` keeps archived proposals and sorts them by
+        confidence score.
+
+        Directions: `hot_score`, `confidence_score` and `created_at` are
+        descending. `recommendations` sorts by supports, descending.
+
+        A present `selected` value lists selected proposals and also keeps
+        archived ones. A present `retired` value lists retired proposals.
+        The two can be combined.
+
+        `advanced_search` is the website catalogue filter. It is accepted
+        because this action uses the same index. `date_min` uses `1` for
+        the last day, `2` for the last week, `3` for the last month and `4`
+        for the last year; any other value is parsed as a date, and an
+        unparseable value is treated as a very old date. `date_max` is the
+        end date, and an unparseable value is treated as today. `goal` and
+        `target` are SDG codes. Any other filter name is ignored.
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/order"
+        - $ref: "#/components/parameters/selected"
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/retired"
+        - $ref: "#/components/parameters/advancedSearch"
+        - $ref: "#/components/parameters/locale"
+        - $ref: "#/components/parameters/clientUser"
+        - $ref: "#/components/parameters/clientUserVerified"
       responses:
-        '200':
-          description: lists all proposals
+        "200":
+          description: One page of the catalogue.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    cached_votes_up:
-                      type: integer
-                    comments_count:
-                      type: integer
-                    confidence_score:
-                      type: integer
-                    description:
-                      type: string
-                    geozone_id:
-                      type: 'null'
-                    hot_score:
-                      type: integer
-                    id:
-                      type: integer
-                    retired_at:
-                      type: 'null'
-                    retired_explanation:
-                      type: 'null'
-                    retired_reason:
-                      type: 'null'
-                    summary:
-                      type: string
-                    title:
-                      type: string
-                    video_url:
-                      type: 'null'
-                    public_created_at:
-                      type: string
-                  required:
-                  - cached_votes_up
-                  - comments_count
-                  - confidence_score
-                  - description
-                  - geozone_id
-                  - hot_score
-                  - id
-                  - retired_at
-                  - retired_explanation
-                  - retired_reason
-                  - summary
-                  - title
-                  - video_url
-                  - public_created_at
-              example:
-              - cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 715
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 5
-                title: API for me!
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-              - cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 716
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 6
-                title: API for you!
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-              - cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 717
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 7
-                title: API for everyone!
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
+                $ref: "#/components/schemas/ProposalList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
     post:
-      summary: create
-      tags:
-      - Proposal
+      operationId: createProposal
+      tags: [Proposals]
+      summary: Create a draft proposal
+      description: |
+        Creates a draft for the user identified by `X-Client-User`. The
+        draft is readable by id and does not appear in the catalogue until
+        it is published.
+
+        `terms_of_service` must be the string `"1"` or boolean `true`.
+        `responsible_name` is required, from 6 to 60 characters, unless the
+        site skips verification. The column never stores more than 60
+        characters. At most 6 tags can be added on create. `video_url` must
+        be blank or a YouTube or Vimeo URL.
+
+        Title and description lengths are checked only for the installation's
+        default locale: title is 4 to 80 characters, and description is at
+        most 6000. 80 is the limit used because the proposals table has no
+        title column. Another locale skips those length checks and still
+        requires title and summary. The check uses the translation's locale,
+        including a locale sent inside `translations_attributes`, not only
+        the `locale` query parameter.
+
+        Unknown attributes are ignored. Omitting the `proposal` object
+        responds with 400, not with the validation object.
+      parameters:
+        - $ref: "#/components/parameters/locale"
+        - $ref: "#/components/parameters/clientUserRequired"
+        - $ref: "#/components/parameters/clientUserVerified"
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                proposal:
-                  type: object
-                  properties:
-                    title:
-                      type: string
-                    summary:
-                      type: string
-                    description:
-                      type: string
-                    terms_of_service:
-                      type: string
-                  required:
-                  - title
-                  - summary
-                  - description
-                  - terms_of_service
-              required:
-              - proposal
-            example:
-              proposal:
-                title: I'm responsible
-                summary: I have a document number
-                description: But you won't see my document number
-                terms_of_service: '1'
+              $ref: "#/components/schemas/ProposalCreateEnvelope"
       responses:
-        '201':
-          description: creates valid proposals
+        "201":
+          description: The draft that was created.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  cached_votes_up:
-                    type: integer
-                  comments_count:
-                    type: integer
-                  confidence_score:
-                    type: integer
-                  description:
-                    type: string
-                  geozone_id:
-                    type: 'null'
-                  hot_score:
-                    type: integer
-                  id:
-                    type: integer
-                  retired_at:
-                    type: 'null'
-                  retired_explanation:
-                    type: 'null'
-                  retired_reason:
-                    type: 'null'
-                  summary:
-                    type: string
-                  title:
-                    type: string
-                  video_url:
-                    type: 'null'
-                  public_created_at:
-                    type: string
-                required:
-                - cached_votes_up
-                - comments_count
-                - confidence_score
-                - description
-                - geozone_id
-                - hot_score
-                - id
-                - retired_at
-                - retired_explanation
-                - retired_reason
-                - summary
-                - title
-                - video_url
-                - public_created_at
-              example:
-                cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: But you won't see my document number
-                geozone_id:
-                hot_score: 0
-                id: 720
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: I have a document number
-                title: I'm responsible
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-        '422':
-          description: rejects invalid proposals
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  errors:
-                    type: object
-                    properties:
-                      title:
-                        type: array
-                        items:
-                          type: string
-                      summary:
-                        type: array
-                        items:
-                          type: string
-                      terms_of_service:
-                        type: array
-                        items:
-                          type: string
-                    required:
-                    - title
-                    - summary
-                    - terms_of_service
-                required:
-                - errors
-              example:
-                errors:
-                  title:
-                  - can't be blank
-                  - is too short (minimum is 4 characters)
-                  summary:
-                  - can't be blank
-                  terms_of_service:
-                  - must be accepted
-  "/proposals/{id}":
+                $ref: "#/components/schemas/Proposal"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /api/proposals/{id}:
+    parameters:
+      - $ref: "#/components/parameters/proposalId"
+      - $ref: "#/components/parameters/locale"
     get:
-      summary: show
-      tags:
-      - Proposal
+      operationId: showProposal
+      tags: [Proposals]
+      summary: Show one proposal
+      description: |
+        Returns the proposal, including a draft, a retired proposal, an
+        archived proposal or a selected proposal. A hidden proposal, or an
+        unknown id, responds with 404.
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        example: 714-proposal-4-title
+        - $ref: "#/components/parameters/clientUser"
+        - $ref: "#/components/parameters/clientUserVerified"
       responses:
-        '200':
-          description: shows proposals
+        "200":
+          description: The proposal.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  cached_votes_up:
-                    type: integer
-                  comments_count:
-                    type: integer
-                  confidence_score:
-                    type: integer
-                  description:
-                    type: string
-                  geozone_id:
-                    type: 'null'
-                  hot_score:
-                    type: integer
-                  id:
-                    type: integer
-                  retired_at:
-                    type: 'null'
-                  retired_explanation:
-                    type: 'null'
-                  retired_reason:
-                    type: 'null'
-                  summary:
-                    type: string
-                  title:
-                    type: string
-                  video_url:
-                    type: 'null'
-                  public_created_at:
-                    type: string
-                required:
-                - cached_votes_up
-                - comments_count
-                - confidence_score
-                - description
-                - geozone_id
-                - hot_score
-                - id
-                - retired_at
-                - retired_explanation
-                - retired_reason
-                - summary
-                - title
-                - video_url
-                - public_created_at
-              example:
-                cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 714
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 4
-                title: Proposal 4 title
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
+                $ref: "#/components/schemas/Proposal"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
     patch:
-      summary: update
-      tags:
-      - Proposal
+      operationId: updateProposal
+      tags: [Proposals]
+      summary: Update a proposal
+      description: |
+        Updates a proposal written by the identified user, while it still
+        has no more supports than `max_votes_for_proposal_edit`. Another
+        user, or a proposal that already has more supports, responds with
+        403.
+
+        Fields are applied to the translation for `locale`, or to the
+        default locale when `locale` is omitted. Sending `locale` adds a
+        translation instead of replacing the others. Length rules are the
+        same as on create, and they follow each translation's locale.
+        Deleting the only translation responds with 422. The tag limit is
+        not applied on update.
+
+        Unknown attributes are ignored. Omitting the `proposal` object
+        responds with 400, not with the validation object.
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        example: 713-proposal-3-title
-      responses:
-        '200':
-          description: updates a valid proposal
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  cached_votes_up:
-                    type: integer
-                  comments_count:
-                    type: integer
-                  confidence_score:
-                    type: integer
-                  description:
-                    type: string
-                  geozone_id:
-                    type: 'null'
-                  hot_score:
-                    type: integer
-                  id:
-                    type: integer
-                  retired_at:
-                    type: 'null'
-                  retired_explanation:
-                    type: 'null'
-                  retired_reason:
-                    type: 'null'
-                  summary:
-                    type: string
-                  title:
-                    type: string
-                  video_url:
-                    type: 'null'
-                  public_created_at:
-                    type: string
-                required:
-                - cached_votes_up
-                - comments_count
-                - confidence_score
-                - description
-                - geozone_id
-                - hot_score
-                - id
-                - retired_at
-                - retired_explanation
-                - retired_reason
-                - summary
-                - title
-                - video_url
-                - public_created_at
-              example:
-                cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 712
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 2
-                title: Update!
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-        '403':
-          description: forbids access to other users
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                required:
-                - error
-              example:
-                error: You do not have permission to carry out the action 'update'
-                  on Citizen proposal.
-        '422':
-          description: does no update an invalid proposal
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  errors:
-                    type: object
-                    properties:
-                      translations.title:
-                        type: array
-                        items:
-                          type: string
-                      translations.summary:
-                        type: array
-                        items:
-                          type: string
-                    required:
-                    - translations.title
-                    - translations.summary
-                required:
-                - errors
-              example:
-                errors:
-                  translations.title:
-                  - is too short (minimum is 4 characters)
-                  - can't be blank
-                  translations.summary:
-                  - can't be blank
+        - $ref: "#/components/parameters/clientUserRequired"
+        - $ref: "#/components/parameters/clientUserVerified"
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                proposal:
-                  type: object
-                  properties:
-                    title:
-                      type: string
-                  required:
-                  - title
-              required:
-              - proposal
-            example:
-              proposal:
-                title: Update!
-  "/proposals/{id}/publish":
+              $ref: "#/components/schemas/ProposalEnvelope"
+      responses:
+        "200":
+          description: The updated proposal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proposal"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /api/proposals/{id}/publish:
+    parameters:
+      - $ref: "#/components/parameters/proposalId"
+      - $ref: "#/components/parameters/locale"
     patch:
-      summary: publish
-      tags:
-      - Proposal
+      operationId: publishProposal
+      tags: [Proposals]
+      summary: Publish a draft proposal
+      description: |
+        Publishes a draft written by the identified user. The proposal must
+        not be retired. Another user, or a proposal that is already
+        published, responds with 403. This operation does not read a
+        request body. The response still does not include the publication
+        state.
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        example: 722-proposal-8-title
+        - $ref: "#/components/parameters/clientUserRequired"
+        - $ref: "#/components/parameters/clientUserVerified"
+      responses:
+        "200":
+          description: The published proposal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proposal"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/proposals/{id}/retire:
+    parameters:
+      - $ref: "#/components/parameters/proposalId"
+      - $ref: "#/components/parameters/locale"
+    patch:
+      operationId: retireProposal
+      tags: [Proposals]
+      summary: Retire a proposal
+      description: |
+        Retires a proposal written by the identified user, including a
+        draft. The server sets `retired_at`. `retired_reason` must be one
+        of `duplicated`, `started`, `unfeasible`, `done` or `other`.
+        `retired_explanation` is required in the locale being written.
+        Another user responds with 403.
+
+        Unknown attributes are ignored. Omitting the `proposal` object
+        responds with 400, not with the validation object.
+      parameters:
+        - $ref: "#/components/parameters/clientUserRequired"
+        - $ref: "#/components/parameters/clientUserVerified"
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties: {}
-            example: {}
+              $ref: "#/components/schemas/RetireEnvelope"
       responses:
-        '200':
-          description: publishes a proposal
+        "200":
+          description: The retired proposal.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  cached_votes_up:
-                    type: integer
-                  comments_count:
-                    type: integer
-                  confidence_score:
-                    type: integer
-                  description:
-                    type: string
-                  geozone_id:
-                    type: 'null'
-                  hot_score:
-                    type: integer
-                  id:
-                    type: integer
-                  retired_at:
-                    type: 'null'
-                  retired_explanation:
-                    type: 'null'
-                  retired_reason:
-                    type: 'null'
-                  summary:
-                    type: string
-                  title:
-                    type: string
-                  video_url:
-                    type: 'null'
-                  public_created_at:
-                    type: string
-                required:
-                - cached_votes_up
-                - comments_count
-                - confidence_score
-                - description
-                - geozone_id
-                - hot_score
-                - id
-                - retired_at
-                - retired_explanation
-                - retired_reason
-                - summary
-                - title
-                - video_url
-                - public_created_at
-              example:
-                cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 721
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 10
-                title: Proposal 7 title
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-        '403':
-          description: forbids access to other users
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                required:
-                - error
-              example:
-                error: You do not have permission to carry out the action 'publish'
-                  on Citizen proposal.
-  "/proposals/{id}/retire":
-    patch:
-      summary: retire
-      tags:
-      - Proposal
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        example: 725-proposal-11-title
-      responses:
-        '200':
-          description: retires a proposal with an explanation
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  cached_votes_up:
-                    type: integer
-                  comments_count:
-                    type: integer
-                  confidence_score:
-                    type: integer
-                  description:
-                    type: string
-                  geozone_id:
-                    type: 'null'
-                  hot_score:
-                    type: integer
-                  id:
-                    type: integer
-                  retired_at:
-                    type: string
-                  retired_explanation:
-                    type: string
-                  retired_reason:
-                    type: string
-                  summary:
-                    type: string
-                  title:
-                    type: string
-                  video_url:
-                    type: 'null'
-                  public_created_at:
-                    type: string
-                required:
-                - cached_votes_up
-                - comments_count
-                - confidence_score
-                - description
-                - geozone_id
-                - hot_score
-                - id
-                - retired_at
-                - retired_explanation
-                - retired_reason
-                - summary
-                - title
-                - video_url
-                - public_created_at
-              example:
-                cached_votes_up: 0
-                comments_count: 0
-                confidence_score: 1
-                description: Proposal description
-                geozone_id:
-                hot_score: 0
-                id: 724
-                retired_at: '2026-09-27T14:30:14.565+02:00'
-                retired_explanation: Submitted twice.
-                retired_reason: duplicated
-                summary: In summary, what we want is... 13
-                title: Proposal 10 title
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-        '403':
-          description: forbids access to other users
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                required:
-                - error
-              example:
-                error: You do not have permission to carry out the action 'retire'
-                  on Citizen proposal.
-        '422':
-          description: does not retire a proposal without a reason
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  errors:
-                    type: object
-                    properties:
-                      retired_reason:
-                        type: array
-                        items:
-                          type: string
-                    required:
-                    - retired_reason
-                required:
-                - errors
-              example:
-                errors:
-                  retired_reason:
-                  - can't be blank
-                  - is not included in the list
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                proposal:
-                  type: object
-                  properties:
-                    retired_reason:
-                      type: string
-                    retired_explanation:
-                      type: string
-                  required:
-                  - retired_reason
-                  - retired_explanation
-              required:
-              - proposal
-            example:
-              proposal:
-                retired_reason: duplicated
-                retired_explanation: Submitted twice.
-  "/proposals/{id}/vote":
+                $ref: "#/components/schemas/Proposal"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /api/proposals/{id}/vote:
+    parameters:
+      - $ref: "#/components/parameters/proposalId"
+      - $ref: "#/components/parameters/locale"
     post:
-      summary: vote
-      tags:
-      - Proposal
+      operationId: voteProposal
+      tags: [Proposals]
+      summary: Support a proposal
+      description: |
+        Registers one support from the identified user and follows the
+        proposal. The user must be allowed to vote: verified, or using a
+        site that skips verification. A `read_write` client cannot verify
+        the user with `X-Client-User-Verified`.
+
+        A draft responds with 403 and stores no support. An archived
+        proposal responds with 422. In that case no support and no follow
+        are stored. A repeated support from the same user responds with
+        201 again and does not add a second vote. This operation does not
+        read a request body.
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        example: 719-proposal-6-title
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties: {}
-            example: {}
+        - $ref: "#/components/parameters/clientUserRequired"
+        - $ref: "#/components/parameters/clientUserVerified"
       responses:
-        '201':
-          description: creates a vote for verified users
+        "201":
+          description: The proposal after the support was registered.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  cached_votes_up:
-                    type: integer
-                  comments_count:
-                    type: integer
-                  confidence_score:
-                    type: integer
-                  description:
-                    type: string
-                  geozone_id:
-                    type: 'null'
-                  hot_score:
-                    type: integer
-                  id:
-                    type: integer
-                  retired_at:
-                    type: 'null'
-                  retired_explanation:
-                    type: 'null'
-                  retired_reason:
-                    type: 'null'
-                  summary:
-                    type: string
-                  title:
-                    type: string
-                  video_url:
-                    type: 'null'
-                  public_created_at:
-                    type: string
-                required:
-                - cached_votes_up
-                - comments_count
-                - confidence_score
-                - description
-                - geozone_id
-                - hot_score
-                - id
-                - retired_at
-                - retired_explanation
-                - retired_reason
-                - summary
-                - title
-                - video_url
-                - public_created_at
-              example:
-                cached_votes_up: 1
-                comments_count: 0
-                confidence_score: 100
-                description: Proposal description
-                geozone_id:
-                hot_score: 1
-                id: 719
-                retired_at:
-                retired_explanation:
-                retired_reason:
-                summary: In summary, what we want is... 9
-                title: Proposal 6 title
-                video_url:
-                public_created_at: '2026-09-27T14:00:00.000+02:00'
-  "/unauthenticated":
-    post:
-      summary: POST /unauthenticated
-      parameters:
-      - name: action
-        in: path
-        required: true
-        schema:
+                $ref: "#/components/schemas/Proposal"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        API token of one client. Send it as `Authorization: Bearer <token>`.
+        The token's scope is stored with the client.
+  parameters:
+    proposalId:
+      name: id
+      in: path
+      required: true
+      description: Numeric id of the proposal.
+      schema:
+        type: integer
+    page:
+      name: page
+      in: query
+      required: false
+      description: |
+        Page number, starting at 1. Each page contains Kaminari's page size,
+        25 unless the installation changes it. The response has no page
+        metadata. A page past the end is an empty array. Ruby converts the
+        value with `to_i`. A result below 1, including a blank or
+        non-numeric value, selects the first page.
+      schema:
+        oneOf:
+          - type: integer
+          - type: string
+    order:
+      name: order
+      in: query
+      required: false
+      description: |
+        Sort applied to the catalogue. Recognized values are `hot_score`
+        (the default), `confidence_score`, `created_at`, `relevance`,
+        `archival_date` and `recommendations`. Any other value is accepted
+        and ignored. `relevance` applies only together with `search`.
+        `recommendations` applies only when that feature is enabled for
+        the identified user, and then it changes which proposals are
+        listed. `archival_date` includes archived proposals.
+      schema:
+        type: string
+        examples:
+          - hot_score
+          - confidence_score
+          - created_at
+          - relevance
+          - archival_date
+          - recommendations
+    selected:
+      name: selected
+      in: query
+      required: false
+      description: |
+        Any non-blank value lists selected proposals instead of the default
+        catalogue, and archived proposals are kept. The value itself is not
+        interpreted: `"0"` and `"false"` are non-blank, so they select that
+        list. A blank or missing value keeps the default catalogue, which
+        excludes selected proposals.
+      schema:
+        type: string
+    search:
+      name: search
+      in: query
+      required: false
+      description: |
+        Full-text search over the proposal text, tags, author and geozone,
+        or a proposal code `{prefix}-{year}-{month}-{id}`. The prefix is
+        the `proposal_code_prefix` setting. When `order` is omitted, the
+        catalogue is ordered by `relevance`.
+      schema:
+        type: string
+    retired:
+      name: retired
+      in: query
+      required: false
+      description: |
+        Any non-blank value lists retired proposals instead of active ones.
+        `duplicated`, `started`, `unfeasible`, `done` and `other` also
+        filter by that reason. A different non-blank value, including
+        `"0"`, lists every retired proposal. A blank or missing value
+        excludes retired proposals.
+      schema:
+        type: string
+    advancedSearch:
+      name: advanced_search
+      in: query
+      required: false
+      style: deepObject
+      explode: true
+      description: |
+        Website catalogue filters. Unknown names inside this object are
+        ignored.
+      schema:
+        type: object
+        additionalProperties: true
+        properties:
+          date_min:
+            type: string
+            description: |
+              `1` is the last day, `2` the last week, `3` the last month
+              and `4` the last year. Any other value is parsed as a date.
+          date_max:
+            type: string
+            description: End date. An unparseable value is treated as today.
+          goal:
+            type: string
+            description: SDG goal code.
+          target:
+            type: string
+            description: SDG target code, global or local.
+    locale:
+      name: locale
+      in: query
+      required: false
+      description: |
+        Locale used to read and write translations, when it is one of the
+        installation's enabled locales. Any other value is ignored and the
+        default locale is used. The choice is not stored on the user.
+      schema:
+        type: string
+    clientUser:
+      name: X-Client-User
+      in: header
+      required: false
+      description: |
+        External user id scoped to the API client. Optional on GET. A
+        writable client uses it to find or create the user. A read-only
+        client ignores it.
+      schema:
+        type: string
+    clientUserRequired:
+      name: X-Client-User
+      in: header
+      required: true
+      description: |
+        External user id scoped to the API client. A writable client
+        requires it on writes. A blank value is treated as missing and
+        responds with 401. A read-only client never reads this header; the
+        write is forbidden either way.
+      schema:
+        type: string
+    clientUserVerified:
+      name: X-Client-User-Verified
+      in: header
+      required: false
+      description: |
+        `true`, in any letter case, asks a `read_write_verified` client to
+        store verification on the user when `verified_at` is still empty.
+        Every other value is ignored. Other scopes ignore the header.
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: |
+        A missing or inactive API token responds with the fixed English
+        sentence `Invalid API token.` A writable request that does not send
+        `X-Client-User` responds with the fixed English sentence
+        `The X-Client-User header is required to identify the user.`
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: |
+        The client scope, the user or the proposal does not allow the
+        action. An erased or blocked external user also receives this
+        response. Permission messages follow the request locale. The
+        erased-user message is a fixed English sentence.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: |
+        No visible proposal has this id. The message is the fixed English
+        sentence `Not found.`
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unprocessable:
+      description: |
+        The proposal was not saved, or an archived proposal cannot collect
+        supports. `errors` maps each attribute to its messages. Nested
+        translation errors use keys such as `translations.title`. Messages
+        follow the request locale.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationError"
+  schemas:
+    ProposalList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Proposal"
+    Proposal:
+      type: object
+      additionalProperties: false
+      description: |
+        Fields serialized for every proposal response. `description`,
+        `geozone_id`, `video_url`, `retired_at`, `retired_reason` and
+        `retired_explanation` are present and may be null. The other fields
+        are present and are not null on a proposal that passed validation.
+        `public_created_at` is `created_at` with the minute, the seconds
+        and the fractional seconds set to zero. Timestamps use the
+        application's ISO 8601 JSON encoding.
+      required:
+        - id
+        - title
+        - summary
+        - description
+        - cached_votes_up
+        - comments_count
+        - confidence_score
+        - hot_score
+        - geozone_id
+        - video_url
+        - retired_at
+        - retired_reason
+        - retired_explanation
+        - public_created_at
+      properties:
+        id:
+          type: integer
+        title:
           type: string
-        example: create
-      - name: controller
-        in: path
-        required: true
-        schema:
+        summary:
           type: string
-        example: proposals
-      - name: id
-        in: path
-        required: true
-        schema:
+        description:
+          type: [string, "null"]
+        cached_votes_up:
+          type: integer
+        comments_count:
+          type: integer
+        confidence_score:
+          type: integer
+        hot_score:
+          type: integer
+          description: Score stored as a bigint.
+        geozone_id:
+          type: [integer, "null"]
+        video_url:
+          type: [string, "null"]
+        retired_at:
+          type: [string, "null"]
+          format: date-time
+        retired_reason:
+          type: [string, "null"]
+          description: |
+            Empty when the proposal is not retired. The application stores
+            `duplicated`, `started`, `unfeasible`, `done` or `other`.
+        retired_explanation:
+          type: [string, "null"]
+        public_created_at:
           type: string
-        example: 718-proposal-5-title
-      responses:
-        '401':
-          description: doesn't authorize anonymous users
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                required:
-                - error
-              example:
-                error: You must sign in or register to continue.
+          format: date-time
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+    ValidationError:
+      type: object
+      additionalProperties: false
+      required: [errors]
+      properties:
+        errors:
+          type: object
+          minProperties: 1
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    ProposalCreateEnvelope:
+      type: object
+      additionalProperties: true
+      description: Unknown attributes outside `proposal` are ignored.
+      required: [proposal]
+      properties:
+        proposal:
+          $ref: "#/components/schemas/ProposalCreate"
+    ProposalEnvelope:
+      type: object
+      additionalProperties: true
+      description: Unknown attributes outside `proposal` are ignored.
+      required: [proposal]
+      properties:
+        proposal:
+          $ref: "#/components/schemas/ProposalInput"
+    ProposalCreate:
+      description: |
+        Fields accepted on create. `terms_of_service` has to be present and
+        accepted. The other fields are the same as on update. On update the
+        key is permitted and is not checked, because acceptance applies
+        only when the proposal is created.
+      allOf:
+        - $ref: "#/components/schemas/ProposalInput"
+        - type: object
+          required: [terms_of_service]
+          properties:
+            terms_of_service:
+              description: |
+                The only accepted values are the string `"1"` and boolean
+                `true`. Other values are rejected with 422.
+              oneOf:
+                - type: string
+                  const: "1"
+                - type: boolean
+                  const: true
+    ProposalInput:
+      type: object
+      additionalProperties: true
+      description: |
+        Fields the controller permits on create and update. Unknown
+        attributes are ignored.
+
+        For the installation's default locale, title must be 4 to 80
+        characters and description at most 6000. Other locales skip those
+        length checks. Title and summary are required in every locale.
+        Summary has no maximum length. `description` may be null.
+        `responsible_name` must be 6 to 60 characters unless verification
+        is skipped. The responsible name column is limited to 60 characters
+        either way. At most 6 tags can be added on create. `video_url`
+        must be blank or a YouTube or Vimeo URL. `terms_of_service` is
+        constrained on create. Retirement fields are not accepted here.
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        description:
+          type: [string, "null"]
+        responsible_name:
+          type: string
+          maxLength: 60
+        video_url:
+          type: [string, "null"]
+        tag_list:
+          type: string
+          description: Comma-separated tags.
+        geozone_id:
+          type: [integer, "null"]
+          description: |
+            Optional. The proposals table does not require the geozone to
+            exist.
+        related_sdg_list:
+          type: string
+          description: |
+            Comma-separated SDG goal and target codes. A code with an extra
+            segment is treated as a local target. An unknown code responds
+            with 404.
+        translations_attributes:
+          $ref: "#/components/schemas/ProposalTranslations"
+        map_location_attributes:
+          $ref: "#/components/schemas/MapLocationInput"
+        image_attributes:
+          $ref: "#/components/schemas/Attachments"
+        documents_attributes:
+          $ref: "#/components/schemas/Attachments"
+    RetireEnvelope:
+      type: object
+      additionalProperties: true
+      description: Unknown attributes outside `proposal` are ignored.
+      required: [proposal]
+      properties:
+        proposal:
+          $ref: "#/components/schemas/RetireInput"
+    RetireInput:
+      type: object
+      additionalProperties: true
+      description: |
+        Fields permitted when retiring a proposal. A successful retirement
+        uses one of `duplicated`, `started`, `unfeasible`, `done` or
+        `other`. Any other reason is rejected with 422.
+        `retired_explanation` is required once the proposal is retired.
+        Unknown attributes are ignored.
+      properties:
+        retired_reason:
+          type: string
+          enum: [duplicated, started, unfeasible, done, other]
+        retired_explanation:
+          type: string
+        translations_attributes:
+          $ref: "#/components/schemas/RetirementTranslations"
+    ProposalTranslations:
+      description: |
+        Translations as an object keyed by index, which is the form the
+        request specs send, or as an array. `retired_explanation` is not
+        accepted here. Unknown attributes on each translation are ignored.
+      oneOf:
+        - type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ProposalTranslationInput"
+        - type: array
+          items:
+            $ref: "#/components/schemas/ProposalTranslationInput"
+    ProposalTranslationInput:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        locale:
+          type: string
+        _destroy:
+          $ref: "#/components/schemas/DestroyFlag"
+        title:
+          type: string
+        summary:
+          type: string
+        description:
+          type: [string, "null"]
+    RetirementTranslations:
+      description: |
+        Retirement explanation translations, as an object keyed by index
+        or as an array.
+      oneOf:
+        - type: object
+          additionalProperties:
+            $ref: "#/components/schemas/RetirementTranslationInput"
+        - type: array
+          items:
+            $ref: "#/components/schemas/RetirementTranslationInput"
+    RetirementTranslationInput:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        locale:
+          type: string
+        _destroy:
+          $ref: "#/components/schemas/DestroyFlag"
+        retired_explanation:
+          type: string
+    Attachments:
+      description: |
+        Images or documents as an object keyed by index, or as an array.
+        The permitted keys match the HTML form. This JSON contract does
+        not describe a multipart file upload, and the request specs do
+        not send one.
+      oneOf:
+        - type: object
+          additionalProperties:
+            $ref: "#/components/schemas/AttachmentInput"
+        - type: array
+          items:
+            $ref: "#/components/schemas/AttachmentInput"
+    AttachmentInput:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        attachment:
+          type: string
+          description: Permitted by the controller. No API spec uploads a file.
+        cached_attachment:
+          type: string
+        user_id:
+          type: integer
+        _destroy:
+          $ref: "#/components/schemas/DestroyFlag"
+    DestroyFlag:
+      description: |
+        Marks the nested record for deletion when the value is truthy.
+        The request specs send the string `"1"`. Boolean and integer
+        values are also accepted.
+      oneOf:
+        - type: string
+        - type: boolean
+        - type: integer
+    MapLocationInput:
+      type: object
+      additionalProperties: true
+      description: |
+        When every value is blank, the map location is removed.
+      properties:
+        latitude:
+          type: [number, "null"]
+        longitude:
+          type: [number, "null"]
+        zoom:
+          type: [integer, "null"]
