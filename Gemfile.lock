@@ -310,6 +310,7 @@ GEM
     gyoku (1.4.0)
       builder (>= 2.1.2)
       rexml (~> 3.0)
+    hana (1.3.7)
     hashery (2.1.2)
     hashie (5.2.0)
       logger
@@ -360,6 +361,11 @@ GEM
       bindata
       faraday (~> 2.0)
       faraday-follow_redirects
+    json_schemer (2.5.0)
+      bigdecimal
+      hana (~> 1.3)
+      regexp_parser (~> 2.0)
+      simpleidn (~> 0.2)
     jwt (3.2.0)
       base64
     kaminari (1.2.2)
@@ -512,6 +518,11 @@ GEM
     omniauth_openid_connect (0.8.0)
       omniauth (>= 1.9, < 3)
       openid_connect (~> 2.2)
+    openapi_first (4.6.0)
+      drb (~> 2.0)
+      hana (~> 1.3)
+      json_schemer (>= 2.1, < 3.0)
+      rack (>= 2.2, < 4.0)
     openid_connect (2.3.1)
       activemodel
       attr_required (>= 1.0.0)
@@ -674,10 +685,6 @@ GEM
     rspec-mocks (3.13.8)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-openapi (0.34.0)
-      actionpack (>= 5.2.0)
-      rails-dom-testing
-      rspec-core
     rspec-rails (8.0.4)
       actionpack (>= 7.2)
       activesupport (>= 7.2)
@@ -785,6 +792,7 @@ GEM
       multi_json (~> 1.10)
     simplecov (1.3.0)
     simplecov-lcov (0.9.0)
+    simpleidn (0.3.0)
     sitemap_generator (7.1.1)
       builder (~> 3.0)
     smart_properties (1.17.0)
@@ -942,6 +950,7 @@ DEPENDENCIES
   omniauth-saml (~> 2.2.5)
   omniauth-twitter (~> 1.5.0)
   omniauth_openid_connect (~> 0.8.0)
+  openapi_first (~> 4.6.0)
   paranoia (~> 3.1.0)
   pdf-reader (~> 2.16.0)
   pexels (~> 0.5.0)
@@ -959,7 +968,6 @@ DEPENDENCIES
   responders (~> 3.2.1)
   rinku (~> 2.0.6)
   ros-apartment (~> 3.4.4)
-  rspec-openapi (~> 0.34.0)
   rspec-rails (~> 8.0.4)
   rubocop (~> 1.91.0)
   rubocop-capybara (~> 3.0.0)
