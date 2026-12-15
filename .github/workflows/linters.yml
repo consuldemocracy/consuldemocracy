@@ -44,3 +44,15 @@ jobs:
         run: npm clean-install
       - name: ${{ matrix.name }}
         run: ${{ matrix.run }}
+  redocly:
+    runs-on: ubuntu-24.04
+    name: Redocly
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+      - name: Redocly
+        run: npx --yes @redocly/cli@2.93.0 lint doc/openapi.yaml

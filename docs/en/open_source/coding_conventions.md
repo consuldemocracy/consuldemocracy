@@ -12,6 +12,17 @@ A current limitation is that there are two Rubocop (the linter we use for Ruby) 
 
 If your editor doesn't support these linters, you can also run the `bundle exec pronto run` command, which will only analyze the changes in the current development branch, meaning that you'll get feedback much faster than you'd do if you ran the commands to analyze every file in the project.
 
+### Proposals OpenAPI contract
+
+The proposals REST API is described by hand in `doc/openapi.yaml`. Pull requests lint that file with Redocly CLI 2.93.0, using the Node version in `.node-version`. The HTML documentation is generated from the same file and is not stored in Git. To check the contract and generate the HTML locally:
+
+```bash
+npx --yes @redocly/cli@2.93.0 lint doc/openapi.yaml
+npx --yes @redocly/cli@2.93.0 build-docs doc/openapi.yaml --output tmp/proposals-api.html
+```
+
+Request specs check the responses of the seven operations against this file.
+
 ## Beyond linters
 
 There are code conventions we follow that can't be analyzed by linters. Moreover, old code doesn't always follow these conventions, so sometimes it'll be hard to figure out which way you should proceed.
