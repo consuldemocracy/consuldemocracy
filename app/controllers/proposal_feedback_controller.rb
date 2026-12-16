@@ -5,6 +5,7 @@ class ProposalFeedbackController < ApplicationController
   rate_limit to: 10,
              within: 15.minutes,
              by: -> { current_user.id },
+             only: :create,
              with: -> { render_rate_limit_response }
 
   def create
