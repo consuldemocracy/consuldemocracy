@@ -58,11 +58,7 @@
     }
 
     .js-suggest-image.is-loading {
-      @include has-fa-icon(spinner, solid);
-
-      &::before {
-        animation: fa-spin 2s infinite linear;
-      }
+      @include has-spinner-icon;
     }
 
     .suggested-images {
