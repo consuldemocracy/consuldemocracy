@@ -35,6 +35,8 @@ The LLM evaluates the criteria in the given order, and the feedback is written i
 
 The prompt is defined as `proposal_feedback_prompt` in `config/llm_prompts.yml`. It uses the `%{criteria}`, `%{proposal}` and `%{output_locale}` placeholders.
 
+The parts of the prompt that never change come first and the proposal comes last, so providers that support prompt caching can reuse the beginning of the prompt between requests. Keep this order when customizing it.
+
 ## How it works
 
 1. The user fills in the title, summary and/or text of the proposal and clicks **Get feedback**

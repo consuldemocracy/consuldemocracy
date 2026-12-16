@@ -35,6 +35,8 @@ El LLM evalúa los criterios en el orden indicado, y las sugerencias se escriben
 
 El prompt está definido como `proposal_feedback_prompt` en `config/llm_prompts.yml`. Utiliza los marcadores `%{criteria}`, `%{proposal}` y `%{output_locale}`.
 
+Las partes del prompt que no cambian van primero y la propuesta va al final, para que los proveedores que admiten caché de prompts puedan reutilizar el principio del prompt entre peticiones. Mantén este orden al personalizarlo.
+
 ## Cómo funciona
 
 1. El usuario rellena el título, el resumen y/o el texto de la propuesta y hace clic en **Obtener sugerencias**
