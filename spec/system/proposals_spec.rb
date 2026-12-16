@@ -819,6 +819,33 @@ describe "Proposals" do
       expect(page).to have_content "Proposal created successfully."
     end
 
+    scenario "Show a message while the feedback is being generated" do
+      requests = Queue.new
+      allow(chat).to receive(:ask) do
+        requests.pop
+        RubyLLM::Message.new(role: :assistant, content: content)
+      end
+      login_as(create(:user))
+      visit new_proposal_path
+
+      fill_in_new_proposal_title with: "Help refugees"
+      click_button "Get feedback"
+
+      within ".proposal-feedback" do
+        expect(page).to have_content "Generating feedback. This may take a moment; " \
+                                     "please keep this page open."
+        expect(page).to have_button "Get feedback", disabled: true
+      end
+
+      requests << :continue
+
+      within ".proposal-feedback" do
+        expect(page).to have_content "Evaluation against criteria"
+        expect(page).not_to have_content "Generating feedback"
+        expect(page).to have_button "Refresh feedback", disabled: false
+      end
+    end
+
     scenario "Blank proposals ask for more details" do
       login_as(create(:user))
       visit new_proposal_path

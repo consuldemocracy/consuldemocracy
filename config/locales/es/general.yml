@@ -336,6 +336,7 @@ es:
       intro: "¿Quieres mejorar esta propuesta antes de enviarla?"
       get_feedback: "Obtener sugerencias"
       refresh_feedback: "Actualizar sugerencias"
+      in_progress: "Generando sugerencias. Puede tardar un momento; por favor, mantén esta página abierta."
       results_title: "Evaluación según los criterios"
       errors:
         blank_draft: "Rellena el título, el resumen o el texto para obtener sugerencias."

@@ -336,6 +336,7 @@ en:
       intro: "Want to improve this proposal before submitting it?"
       get_feedback: "Get feedback"
       refresh_feedback: "Refresh feedback"
+      in_progress: "Generating feedback. This may take a moment; please keep this page open."
       results_title: "Evaluation against criteria"
       errors:
         blank_draft: "Fill in the title, summary or text to get feedback."

@@ -1,6 +1,10 @@
 (function() {
   "use strict";
   App.ProposalsFeedback = {
+    showProgress: function(box) {
+      var progress = $("<p class='proposal-feedback-progress'></p>").text(box.data("progress-message"));
+      box.find(".proposal-feedback-results").html(progress);
+    },
     showError: function(box) {
       var error = $("<small class='error'></small>").text(box.data("error-message"));
       box.find(".proposal-feedback-results").html(error);
@@ -14,7 +18,7 @@
 
         button.prop("disabled", true);
         button.addClass("is-loading");
-        box.find(".proposal-feedback-results").empty();
+        App.ProposalsFeedback.showProgress(box);
 
         $.ajax({
           url: box.data("url"),

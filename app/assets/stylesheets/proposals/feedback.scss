@@ -31,6 +31,12 @@
       margin-top: $line-height;
     }
 
+    > .proposal-feedback-progress {
+      color: $text-medium;
+      font-size: $small-font-size;
+      margin-bottom: 0;
+    }
+
     > .error {
       display: block;
       margin-left: 0;
