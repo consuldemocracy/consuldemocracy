@@ -333,7 +333,7 @@ en:
       map_marker_coordinates: "Latitude: %{latitude}. Longitude: %{longitude}"
       map_remove_marker: "Remove map marker"
     feedback:
-      intro: "Want to improve this proposal before submitting it?"
+      intro: "Want to improve this proposal?"
       get_feedback: "Get feedback"
       refresh_feedback: "Refresh feedback"
       in_progress: "Generating feedback. This may take a moment; please keep this page open."

@@ -333,7 +333,7 @@ es:
       map_marker_coordinates: "Latitud: %{latitude}. Longitud: %{longitude}"
       map_remove_marker: "Eliminar el marcador"
     feedback:
-      intro: "¿Quieres mejorar esta propuesta antes de enviarla?"
+      intro: "¿Quieres mejorar esta propuesta?"
       get_feedback: "Obtener sugerencias"
       refresh_feedback: "Actualizar sugerencias"
       in_progress: "Generando sugerencias. Puede tardar un momento; por favor, mantén esta página abierta."

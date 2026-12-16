@@ -37,7 +37,7 @@ describe Proposals::FeedbackComponent do
     render_inline Proposals::FeedbackComponent.new("Proposal")
 
     expect(page).to have_css ".proposal-feedback[data-resource-type='Proposal']"
-    expect(page).to have_css "h2", exact_text: "Want to improve this proposal before submitting it?"
+    expect(page).to have_css "h2", exact_text: "Want to improve this proposal?"
     expect(page).to have_button "Get feedback", class: "button"
     expect(page).not_to have_button class: "hollow"
     expect(page).to have_css ".proposal-feedback-results[aria-live='polite']"
