@@ -68,7 +68,7 @@ id:
         submit_button: Simpan perubahan
       show_link: Melihat perdebatan
     form:
-      tags_instructions: Tag debat ini.
+      tags_instructions: "Tag debat ini."
       tags_placeholder: "Masukkan tag anda ingin gunakan, dipisahkan dengan koma (',')"
     index:
       featured_debates: Fitur

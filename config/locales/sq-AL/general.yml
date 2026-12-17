@@ -72,7 +72,7 @@ sq:
         submit_button: Ruaj ndryshimet
       show_link: Shiko debatin
     form:
-      tags_instructions: Etiketoni këtë debat.
+      tags_instructions: "Etiketoni këtë debat."
       tags_placeholder: "Futni etiketimet që dëshironi të përdorni, të ndara me presje (',')"
     index:
       featured_debates: Karakteristika

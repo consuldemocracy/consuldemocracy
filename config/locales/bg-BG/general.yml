@@ -79,7 +79,7 @@ bg:
         submit_button: Запазване на промени
       show_link: Преглед на дебат
     form:
-      tags_instructions: Маркирайте с таг този дебат.
+      tags_instructions: "Маркирайте с таг този дебат."
       tags_placeholder: "Въведете таговете, които искате да използвате, разделени със запетаи (',')"
     index:
       featured_debates: Представени
@@ -896,6 +896,3 @@ bg:
         more:
           one: "Още един таг"
           other: "%{count} повече тагове"
-  machine_learning:
-    comments_summary: "Резюме на коментарите"
-    info_text: "Съдържание, генерирано от изкуствен интелект / машинно самообучение"

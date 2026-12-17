@@ -76,7 +76,7 @@ pt-BR:
         submit_button: Salvar alterações
       show_link: Ver debate
     form:
-      tags_instructions: Marcar este debate.
+      tags_instructions: "Marcar este debate."
       tags_placeholder: "Entre com as marcações que você deseja usar, separadas por vírgulas ('s\")"
     index:
       featured_debates: Destacado

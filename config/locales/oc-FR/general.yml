@@ -76,7 +76,7 @@ oc:
         submit_button: Gardar de cambiaments
       show_link: Veire debat
     form:
-      tags_instructions: Etiqueta aquel debat.
+      tags_instructions: "Etiqueta aquel debat."
       tags_placeholder: "Escriu las etiquetas que desiras separadas per coma (',')"
     index:
       featured_debates: Destacadas

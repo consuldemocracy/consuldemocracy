@@ -77,7 +77,7 @@ sv:
         subtitle: "%{heading} (%{price})"
         subtitle_without_price: "%{heading}"
         tag_category_label: "Kategorier"
-        tags_instructions: "Tagga förslaget. Du kan välja från de föreslagna kategorier eller lägga till egna"
+        tags_instructions: "Tagga detta förslag. Du kan välja från föreslagna kategorier eller lägga till dina egna"
         tags_label: Taggar
         tags_placeholder: "Skriv taggarna du vill använda, avgränsade med komma (',')"
       index:

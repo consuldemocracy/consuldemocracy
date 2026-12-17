@@ -86,7 +86,7 @@ uk-UA:
         submit_button: Зберегти зміни
       show_link: Переглянути обговорення
     form:
-      tags_instructions: Відмітити обговорення.
+      tags_instructions: "Відмітити обговорення."
       tags_placeholder: "Введіть теги, які хочете використовувати, розділивши їх комами (,)"
     index:
       featured_debates: Рекомендовані

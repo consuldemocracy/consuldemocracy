@@ -71,7 +71,7 @@ es-PE:
         submit_button: Guardar cambios
       show_link: Ver debate
     form:
-      tags_instructions: Marcar este debate.
+      tags_instructions: "Marcar este debate."
       tags_placeholder: "Escribe las etiquetas que desees separadas por una coma (',')"
     index:
       featured_debates: Destacar

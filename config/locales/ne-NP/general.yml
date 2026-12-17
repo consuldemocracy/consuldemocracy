@@ -79,7 +79,7 @@ ne:
         submit_button: परिवर्तनहरू सुरक्षित गर्नुहोस
       show_link: बहस हेर्नुहोस्
     form:
-      tags_instructions: यो बहस ट्याग गर्नुहोस्।
+      tags_instructions: "यो बहस ट्याग गर्नुहोस्।"
       tags_placeholder: "अल्पविराम (',') द्वारा छुट्याएर तपाईंले प्रयोग गर्न चाहनुभएको ट्यागहरू प्रविष्ट गर्नुहोस्।"
     index:
       featured_debates: विशेषता
@@ -912,6 +912,3 @@ ne:
         more:
           one: "थप एक ट्याग"
           other: "%{count} थप ट्यागहरू"
-  machine_learning:
-    comments_summary: "टिप्पणीहरू सारांश"
-    info_text: "एआई / मेसिन लर्निंग द्वारा उत्पन्न सामग्री"

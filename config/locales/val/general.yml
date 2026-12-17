@@ -72,7 +72,7 @@ val:
         submit_button: Guardar canvis
       show_link: Vore debat
     form:
-      tags_instructions: Etiqueta aquest debat.
+      tags_instructions: "Etiqueta aquest debat."
       tags_placeholder: "Escriu les etiquetes que desitges separades per una coma (',')"
     index:
       featured_debates: Destacades

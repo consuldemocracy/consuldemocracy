@@ -76,7 +76,7 @@ nn:
         submit_button: Lagre endringer
       show_link: Vis debatt
     form:
-      tags_instructions: Tag denne debatten.
+      tags_instructions: "Tag denne debatten."
       tags_placeholder: "Skriv tag'ene du vil bruke, avgrenset med komma (',')"
     index:
       featured_debates: Utvalgte

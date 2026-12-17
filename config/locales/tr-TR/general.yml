@@ -80,7 +80,9 @@ tr:
         submit_button: Değişiklikleri kaydet
       show_link: Tartışmayı göster
     form:
-      tags_instructions: Bu tartışmayı etiketle.
+      tag_category_label: "Kategoriler"
+      tags_instructions: "Bu tartışmayı etiketleyin. Tartışma kategorileri arasından seçim yapabilir ya da yeni bir kategori ekleyebilirsiniz"
+      tags_label: Etiketler
       tags_placeholder: "Kullanmak istediğiniz etiketleri virgül (',') ile ayırarak yazın"
     index:
       featured_debates: Öne çıkarılmış
@@ -578,6 +580,9 @@ tr:
   polls:
     dates: "%{open_at} ile %{closed_at} arasında"
     final_date: "Son yeniden sayımlar/Sonuçlar"
+    questions_count:
+      one: "Bu ankette 1 soru var."
+      other: "Bu ankette %{count} soru var."
     form:
       vote: "Oy ver"
       maximum_exceeded: "%{given} yanıt seçtiniz ancak en fazla %{maximum} yanıt seçebilirsiniz"
@@ -764,6 +769,7 @@ tr:
         zero: "0 dil kullanılıyor"
         one: "1 dil kullanılıyor"
         other: "%{count} dil kullanılıyor"
+    categories_and_tags_label: "Kategoriler ve etiketler"
     optional: "İsteğe bağlı alanlar"
     required: "Zorunlu alanlar"
     comments:
@@ -945,9 +951,6 @@ tr:
         more:
           one: "Bir etiket daha"
           other: "%{count} etiket daha"
-  machine_learning:
-    comments_summary: "Yorumların özeti"
-    info_text: "İçerik Yapay Zeka / Makine Öğrenmesi tarafından oluşturulmuş"
   cookies_consent:
     accept_all_cookies: "Tümünü onayla"
     accept_essential_cookies: "Temel tanımlama bilgilerini onayla"

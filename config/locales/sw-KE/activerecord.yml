@@ -1,1 +1,8 @@
 sw:
+  attributes:
+    advanced_stats_enabled: "Onyesha takwimu za kina"
+    name: Jina
+  activerecord:
+    attributes:
+      budget:
+        name: "Jina"

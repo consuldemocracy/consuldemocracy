@@ -72,7 +72,7 @@ so:
         submit_button: Badbaadi beddelka
       show_link: Aragtida doodda
     form:
-      tags_instructions: Taaga dooda.
+      tags_instructions: "Taaga dooda."
       tags_placeholder: "Geli taagyada ad jeceshahay inaad isticmasho, kana kaxay qooyska(', ')"
     index:
       featured_debates: Soobandhigiid/ Muqaal

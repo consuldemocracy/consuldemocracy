@@ -80,7 +80,7 @@ fr:
         submit_button: Sauvegarder des changements
       show_link: Voir le débat
     form:
-      tags_instructions: Étiquetter ce débat
+      tags_instructions: "Étiquetter ce débat"
       tags_placeholder: "Entrez les étiquettes que vous voudriez utiliser, séparer par des virgules (',')"
     index:
       featured_debates: Mis en avant
@@ -915,6 +915,3 @@ fr:
         more:
           one: "Un tag de plus"
           other: "%{count} tags supplémentaires"
-  machine_learning:
-    comments_summary: "Résumé des commentaires"
-    info_text: "Contenu généré par l'IA/le machine learning"

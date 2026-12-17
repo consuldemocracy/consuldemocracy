@@ -78,7 +78,7 @@ pl:
         submit_button: Zapisz zmiany
       show_link: Zobacz debatę
     form:
-      tags_instructions: Oznacz tę debatę.
+      tags_instructions: "Oznacz tę debatę."
       tags_placeholder: "Wprowadź oznaczenia, których chciałbyś użyć, rozdzielone przecinkami (',')"
     index:
       featured_debates: Opisany

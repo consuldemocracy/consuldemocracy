@@ -80,7 +80,7 @@ nl:
         submit_button: Bewaar wijzigingen
       show_link: Debat bekijken
     form:
-      tags_instructions: Voeg labels toe.
+      tags_instructions: "Voeg termen toe."
       tags_placeholder: "Voeg de gewenste labels toe, gescheiden door een komma (',')"
     index:
       featured_debates: Uitgelicht
@@ -928,9 +928,6 @@ nl:
         more:
           one: "Nog een label"
           other: "Nog %{count} labels"
-  machine_learning:
-    comments_summary: "Samenvatting reacties"
-    info_text: "Content gegenereerd door AI / Machine Learning"
   cookies_consent:
     accept_all_cookies: "Accepteer alle"
     accept_essential_cookies: "Accepteer noodzakelijke cookies"

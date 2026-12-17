@@ -80,7 +80,7 @@ pt:
         submit_button: Gravar alterações
       show_link: Ver debate
     form:
-      tags_instructions: Etiquetar este debate.
+      tags_instructions: "Etiquetar este debate."
       tags_placeholder: "Insira a etiquetas s que deseja usar, separadas por vírgulas (,)"
     index:
       featured_debates: Destaque
@@ -917,6 +917,3 @@ pt:
         more:
           one: "Mais uma etiqueta"
           other: "Mais %{count} etiquetas"
-  machine_learning:
-    comments_summary: "Resumo de comentários"
-    info_text: "Conteúdo gerado por IA / Machine Learning"

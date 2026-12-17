@@ -80,7 +80,7 @@ el:
         submit_button: Αποθήκευση αλλαγών
       show_link: Προβολή συζήτησης
     form:
-      tags_instructions: Προσθήκη ετικέτας σε αυτή τη συζήτηση.
+      tags_instructions: "Προσθήκη ετικέτας σε αυτή τη συζήτηση."
       tags_placeholder: "Εισαγάγετε τις ετικέτες που θα θέλατε να χρησιμοποιήσετε, διαχωρισμένες με κόμματα (',')"
     index:
       featured_debates: Προτεινόμενα
@@ -944,9 +944,6 @@ el:
         more:
           one: "Μία ακόμα ετικέτα"
           other: "%{count} ακόμα ετικέτες"
-  machine_learning:
-    comments_summary: "Σύνοψη σχολίων"
-    info_text: "Περιεχόμενο παραγόμενο από Τεχνητή Νοημοσύνη / Μηχανική Μάθηση"
   cookies_consent:
     accept_all_cookies: "Αποδοχή όλων"
     accept_essential_cookies: "Αποδοχή βασικών cookies"

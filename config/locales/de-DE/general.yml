@@ -79,7 +79,7 @@ de:
         submit_button: Änderungen speichern
       show_link: Diskussion anzeigen
     form:
-      tags_instructions: Diskussion markieren.
+      tags_instructions: "Diskussion markieren."
       tags_placeholder: "Trennen Sie die Tags mit einem Komma (',')"
     index:
       featured_debates: Hervorgehoben
@@ -910,6 +910,3 @@ de:
         more:
           one: "Einen Tag mehr"
           other: "%{count} mehr Tags"
-  machine_learning:
-    comments_summary: "Zusammenfassung der Kommentare"
-    info_text: "Durch KI/Maschinelles Lernen generierte Inhalte"

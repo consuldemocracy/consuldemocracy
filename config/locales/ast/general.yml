@@ -61,7 +61,7 @@ ast:
         submit_button: Guardar Cambeos
       show_link: Ver debate
     form:
-      tags_instructions: Etiqueta este debate.
+      tags_instructions: "Etiqueta este debate."
       tags_placeholder: "Escribe les etiquetes que deseyes separaes por una coma (',')"
     index:
       featured_debates: Destacadas

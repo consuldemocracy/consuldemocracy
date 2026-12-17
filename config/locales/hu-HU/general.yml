@@ -80,7 +80,7 @@ hu:
         submit_button: Módosítások mentése
       show_link: Vita megtekintése
     form:
-      tags_instructions: Címkézd fel ezt a vitát.
+      tags_instructions: "Címkézd fel ezt a vitát."
       tags_placeholder: "Add meg a használni kívánt címkéket vesszővel elválasztva (',')"
     index:
       featured_debates: Kiemelt
@@ -944,9 +944,6 @@ hu:
         more:
           one: "Még egy címke"
           other: "Még %{count} címke"
-  machine_learning:
-    comments_summary: "Hozzászólások összefoglalója"
-    info_text: "MI / gépi tanulás által létrehozott tartalom"
   cookies_consent:
     accept_all_cookies: "Összes elfogadása"
     accept_essential_cookies: "Csak a szükségesek elfogadása"

@@ -80,7 +80,9 @@ sv:
         submit_button: Spara ändringar
       show_link: Visa debatt
     form:
-      tags_instructions: Tagga debatten.
+      tag_category_label: "Kategorier"
+      tags_instructions: "Tagga debatten."
+      tags_label: Taggar
       tags_placeholder: "Skriv taggarna du vill använda, avgränsade med komma (',')"
     index:
       featured_debates: Utvalda
@@ -767,6 +769,7 @@ sv:
         zero: "0 språk används"
         one: "1 språk används"
         other: "%{count} språk används"
+    categories_and_tags_label: "Kategorier och taggar"
     optional: "Valfritt"
     required: "Obligatoriskt"
     comments:
@@ -948,9 +951,6 @@ sv:
         more:
           one: "En tagg till"
           other: "%{count} taggar till"
-  machine_learning:
-    comments_summary: "Kommentarsammanfattning"
-    info_text: "Innehåll har genererats av AI/maskininlärning"
   cookies_consent:
     accept_all_cookies: "Godkänn alla"
     accept_essential_cookies: "Godkänn essentiella cookies"
