@@ -36,6 +36,48 @@ describe Llm::Config do
     end
   end
 
+  describe ".llm_provider" do
+    it "returns the configured provider as a symbol" do
+      Setting["llm.provider"] = "OpenAI"
+
+      expect(Llm::Config.llm_provider).to eq(:openai)
+    end
+
+    it "returns nil when no provider is configured" do
+      Setting["llm.provider"] = nil
+
+      expect(Llm::Config.llm_provider).to be(nil)
+    end
+  end
+
+  describe ".chat" do
+    it "builds the chat for the configured provider and model with the request timeout" do
+      Setting["llm.provider"] = "OpenAI"
+      Setting["llm.model"] = "gpt-4o"
+      context_double = double("context")
+      expect(Llm::Config).to receive(:context).with(request_timeout: 5).and_return(context_double)
+      expect(context_double).to receive(:chat).with(provider: :openai, model: "gpt-4o").and_return(:chat)
+
+      expect(Llm::Config.chat(request_timeout: 5)).to eq(:chat)
+    end
+  end
+
+  describe ".context with a request timeout" do
+    before { stub_secrets({}) }
+
+    it "sets the request timeout on the context config" do
+      expect(Llm::Config.context(request_timeout: 5).config.request_timeout).to eq(5)
+    end
+
+    it "keeps the default timeout for later contexts" do
+      default_timeout = Llm::Config.context.config.request_timeout
+
+      Llm::Config.context(request_timeout: 5)
+
+      expect(Llm::Config.context.config.request_timeout).to eq(default_timeout)
+    end
+  end
+
   describe ".providers" do
     it "maps provider enabled status using configured providers" do
       stub_secrets(llm: { openai_api_key: "1234" })

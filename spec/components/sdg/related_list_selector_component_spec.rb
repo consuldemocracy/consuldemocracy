@@ -46,6 +46,45 @@ describe SDG::RelatedListSelectorComponent do
     expect(describedby).to include(hint[:id])
   end
 
+  describe "classification suggestions" do
+    def enable_classification_suggestions!
+      Setting["llm.provider"] = "OpenAI"
+      Setting["llm.model"] = "gpt-4o"
+      Setting["llm.use_ai_classification_suggestions"] = true
+    end
+
+    it "does not render the suggestions panel when the feature is disabled" do
+      Setting["llm.provider"] = nil
+      Setting["llm.model"] = nil
+      Setting["llm.use_ai_classification_suggestions"] = nil
+      opted_in_component = SDG::RelatedListSelectorComponent.new(form, ai_suggestions: true)
+
+      render_inline opted_in_component
+
+      expect(page).not_to have_css ".classification-suggestions-sdgs"
+      expect(page).to have_css ".help-section"
+    end
+
+    it "renders a hidden suggestions panel when the feature is enabled and the form opts in" do
+      enable_classification_suggestions!
+      opted_in_component = SDG::RelatedListSelectorComponent.new(form, ai_suggestions: true)
+
+      render_inline opted_in_component
+
+      expect(page).to have_css ".classification-suggestions-sdgs.classification-suggestions.hide"
+      expect(page).to have_css ".help-section"
+    end
+
+    it "does not render the suggestions panel when the form does not opt in" do
+      enable_classification_suggestions!
+
+      render_inline component
+
+      expect(page).not_to have_css ".classification-suggestions-sdgs"
+      expect(page).to have_css ".help-section"
+    end
+  end
+
   describe "#goals_and_targets" do
     it "return all goals and target with order" do
       create(:sdg_local_target, code: "1.1.1")
