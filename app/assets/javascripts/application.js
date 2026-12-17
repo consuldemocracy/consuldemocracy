@@ -21,6 +21,7 @@
 //= require social-share-button
 //= require app
 //= require utils
+//= require draft_form
 //= require check_all_none
 //= require comments
 //= require foundation_extras
