@@ -27,6 +27,22 @@ describe ProposalsController do
     end
   end
 
+  describe "POST vote" do
+    render_views
+
+    it "registers the website support and its follow" do
+      user = create(:user, :level_three)
+      proposal = create(:proposal)
+      sign_in user
+
+      post :vote, params: { id: proposal.id }, xhr: true
+
+      expect(response.media_type).to eq "text/javascript"
+      expect(proposal.reload.votes_for.where(voter: user).count).to eq 1
+      expect(Follow.where(user: user, followable: proposal).count).to eq 1
+    end
+  end
+
   describe "PATCH update" do
     it "does not delete other proposal's map location" do
       proposal = create(:proposal)
@@ -44,6 +60,17 @@ describe ProposalsController do
 
       expect(proposal.reload.responsible_name).to eq "Skinny Fingers"
       expect(other_proposal.reload.map_location).not_to be nil
+    end
+  end
+
+  describe "locale" do
+    it "stores a signed-in user's locale on the website" do
+      user = create(:user, locale: "en")
+      sign_in user
+
+      get :index, params: { locale: "es" }
+
+      expect(user.reload.locale).to eq "es"
     end
   end
 

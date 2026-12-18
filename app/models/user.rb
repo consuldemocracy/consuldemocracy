@@ -84,6 +84,9 @@ class User < ApplicationRecord
   has_many :related_contents, foreign_key: :author_id, inverse_of: :author, dependent: nil
   has_many :topics, foreign_key: :author_id, inverse_of: :author
   belongs_to :geozone
+  has_many :external_identities, class_name: "Api::ExternalIdentity", inverse_of: :user,
+                                 dependent: :delete_all
+  has_many :api_clients, class_name: "Api::Client", through: :external_identities, source: :client
 
   validates :username, presence: true, if: :username_required?
   validates :username, uniqueness: { scope: :registering_with_oauth }, if: :username_required?
@@ -427,7 +430,7 @@ class User < ApplicationRecord
   end
 
   def email_required?
-    !erased? && (unverified? || registering_from_web)
+    !erased? && external_identities.empty? && (unverified? || registering_from_web)
   end
 
   def locale
@@ -510,6 +513,10 @@ class User < ApplicationRecord
     else
       { digit: 0, lower: 0, symbol: 0, upper: 0 }
     end
+  end
+
+  def self.random_username
+    SecureRandom.base58(20)
   end
 
   def self.random_password
