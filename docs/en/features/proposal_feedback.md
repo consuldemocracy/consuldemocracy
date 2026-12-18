@@ -40,7 +40,7 @@ The parts of the prompt that never change come first and the proposal comes last
 ## How it works
 
 1. The user fills in the title, summary and/or text of the proposal and clicks **Get feedback**
-2. The form data is sent to `ProposalFeedbackController#create`, which extracts the first translation with content
+2. The form data is sent to `ProposalFeedbackController#create`, which extracts the translation being edited, or the first one with content
 3. `ProposalFeedback::Llm::Client` sends the fields and the criteria to the LLM
 4. The feedback is rendered as a list below the form fields; links, images and HTML in the LLM response are ignored
 5. The user can edit the proposal and click **Refresh feedback** to evaluate it again

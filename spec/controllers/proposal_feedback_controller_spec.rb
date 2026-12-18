@@ -42,6 +42,19 @@ describe ProposalFeedbackController do
       post :create, params: params, format: :js
     end
 
+    it "requests feedback for the translation being edited" do
+      proposal_params[:translations_attributes] = {
+        "0" => { locale: "en", title: "More trees", summary: "", description: "" },
+        "1" => { locale: "es", title: "Más árboles", summary: "", description: "" }
+      }
+
+      expect(ProposalFeedback::Llm::Client).to receive(:call)
+                                           .with(hash_including(title: "Más árboles"))
+                                           .and_return(ProposalFeedback::Llm::Client::Response.new)
+
+      post :create, params: params.merge(translation_locale: "es"), format: :js
+    end
+
     it "requests feedback for other resource types" do
       expect(ProposalFeedback::Llm::Client).to receive(:call)
                                            .with(hash_including(title: "More trees"))

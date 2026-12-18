@@ -37,12 +37,21 @@ class ProposalFeedbackController < ApplicationController
 
     def resource_params
       @resource_params ||= params.require(params.require(:resource_type).parameterize.underscore)
-                                 .permit(translations_attributes: [:title, :summary, :description])
+                                 .permit(translations_attributes: [:locale, :title, :summary, :description])
     end
 
     def translation_params
-      @translation_params ||= resource_params.require(:translations_attributes).values.find do |translation|
-        translation.values.any?(&:present?)
-      end || {}
+      @translation_params ||= translations_with_content.find do |translation|
+        translation[:locale] == params[:translation_locale]
+      end || translations_with_content.first || {}
+    end
+
+    def translations_with_content
+      @translations_with_content ||= resource_params.require(:translations_attributes).values
+                                                    .select { |translation| content?(translation) }
+    end
+
+    def content?(translation)
+      translation.except(:locale).values.any?(&:present?)
     end
 end

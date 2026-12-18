@@ -40,7 +40,7 @@ Las partes del prompt que no cambian van primero y la propuesta va al final, par
 ## Cómo funciona
 
 1. El usuario rellena el título, el resumen y/o el texto de la propuesta y hace clic en **Obtener sugerencias**
-2. Los datos del formulario se envían a `ProposalFeedbackController#create`, que extrae la primera traducción con contenido
+2. Los datos del formulario se envían a `ProposalFeedbackController#create`, que extrae la traducción que se está editando, o la primera con contenido
 3. `ProposalFeedback::Llm::Client` envía los campos y los criterios al LLM
 4. Las sugerencias se muestran como una lista debajo de los campos del formulario; los enlaces, imágenes y HTML de la respuesta del LLM se ignoran
 5. El usuario puede editar la propuesta y hacer clic en **Actualizar sugerencias** para evaluarla de nuevo

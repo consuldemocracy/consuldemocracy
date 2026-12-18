@@ -23,7 +23,8 @@
         $.ajax({
           url: box.data("url"),
           type: "POST",
-          data: App.DraftForm.serialize(form, box.data("resource-type")),
+          data: App.DraftForm.serialize(form, box.data("resource-type")) + "&" +
+                $.param({ translation_locale: App.Globalize.selected_language() }),
           dataType: "text",
           success: function(script) {
             $.globalEval(script);

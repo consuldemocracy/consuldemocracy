@@ -846,6 +846,22 @@ describe "Proposals" do
       end
     end
 
+    scenario "Get feedback on the language being edited" do
+      Setting["feature.translation_interface"] = true
+      login_as(create(:user))
+      visit new_proposal_path
+
+      fill_in_new_proposal_title with: "Help refugees"
+      select "Español", from: "Add language"
+      fill_in_new_proposal_title with: "Ayudar a refugiados"
+      click_button "Get feedback"
+
+      within(".proposal-feedback") { expect(page).to have_content "Evaluation against criteria" }
+
+      expect(chat).to have_received(:ask).with(a_string_including("Ayudar a refugiados"))
+      expect(chat).not_to have_received(:ask).with(a_string_including("Help refugees"))
+    end
+
     scenario "Blank proposals ask for more details" do
       login_as(create(:user))
       visit new_proposal_path
