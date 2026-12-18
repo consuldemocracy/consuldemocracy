@@ -78,6 +78,7 @@
 //= require_tree ./budgets
 //= require_tree ./management
 //= require_tree ./polls
+//= require_tree ./proposals
 //= require_tree ./sdg
 //= require_tree ./sdg_management
 //= require_tree ./custom
@@ -136,6 +137,7 @@ var initialize_modules = function() {
   App.BudgetHideMoney.initialize();
   App.ManagementPrint.initialize();
   App.PollsForm.initialize();
+  App.ProposalsFeedback.initialize();
   App.SDGRelatedListSelector.initialize();
   App.SDGManagementRelationSearch.initialize();
   App.AuthenticityTokenRefresh.initialize();

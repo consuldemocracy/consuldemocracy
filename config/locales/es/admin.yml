@@ -1357,6 +1357,7 @@ es:
           title: Banner de consentimiento de cookies
         llm:
           title: Configuración LLM
+      llm_proposal_feedback_features_name: Funcionalidad de sugerencias de propuestas
       remote_census_general_name: Datos Generales
       remote_census_request_name: Datos Petición
       remote_census_response_name: Datos Respuesta

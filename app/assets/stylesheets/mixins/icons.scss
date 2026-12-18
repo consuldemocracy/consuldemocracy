@@ -23,6 +23,14 @@
   }
 }
 
+@mixin has-spinner-icon {
+  @include has-fa-icon(spinner, solid);
+
+  &::before {
+    animation: fa-spin 2s infinite linear;
+  }
+}
+
 @mixin icon-on-top {
   align-items: center;
   display: flex;
