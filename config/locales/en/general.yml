@@ -773,6 +773,7 @@ en:
     categories_and_tags_label: "Categories and tags"
     optional: "Optional fields"
     required: "Required fields"
+    voice_input_hint: "You can dictate using your device's voice typing."
     comments:
       one: "1 comment"
       other: "%{count} comments"
