@@ -2,9 +2,16 @@
 .git
 .gitignore
 
+# Environment and deployment files
+.env*
+!.env.example
+.kamal/
+config/deploy*.yml
+
 # Confidential information
 config/database.yml
 config/secrets.yml
+config/secrets.*.yml
 config/deploy-secrets.yml
 config/maintenance.yml
 
