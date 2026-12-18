@@ -55,6 +55,16 @@ describe ProposalFeedbackController do
       post :create, params: params.merge(translation_locale: "es"), format: :js
     end
 
+    it "truncates fields longer than a proposal description" do
+      proposal_params[:translations_attributes]["0"][:description] = "a" * 7000
+
+      expect(ProposalFeedback::Llm::Client).to receive(:call)
+                                           .with(hash_including(description: "a" * 6000))
+                                           .and_return(ProposalFeedback::Llm::Client::Response.new)
+
+      post :create, params: params, format: :js
+    end
+
     it "requests feedback for other resource types" do
       expect(ProposalFeedback::Llm::Client).to receive(:call)
                                            .with(hash_including(title: "More trees"))

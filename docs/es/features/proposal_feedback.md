@@ -51,7 +51,7 @@ La funcionalidad no está disponible en la sección de gestión, ya que los gest
 
 ## Límite de peticiones
 
-Para evitar abusos y costes inesperados, cada usuario puede pedir sugerencias 10 veces cada 15 minutos.
+Para evitar abusos y costes inesperados, cada usuario puede pedir sugerencias 10 veces cada 15 minutos, y cada campo enviado al LLM se limita a 6.000 caracteres.
 
 ## Consideraciones de precio
 

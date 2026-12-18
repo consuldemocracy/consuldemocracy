@@ -32,7 +32,7 @@ class ProposalFeedbackController < ApplicationController
         title: translation_params[:title],
         summary: translation_params[:summary],
         description: translation_params[:description]
-      }
+      }.transform_values { |value| value&.first(Proposal.description_max_length) }
     end
 
     def resource_params

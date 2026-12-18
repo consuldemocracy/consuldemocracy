@@ -51,7 +51,7 @@ The feature isn't available in the management section, since managers create pro
 
 ## Rate limiting
 
-To prevent abuse and unexpected costs, each user can request feedback 10 times every 15 minutes.
+To prevent abuse and unexpected costs, each user can request feedback 10 times every 15 minutes, and each field sent to the LLM is limited to 6,000 characters.
 
 ## Pricing considerations
 
