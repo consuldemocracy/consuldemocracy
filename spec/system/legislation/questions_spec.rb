@@ -100,6 +100,38 @@ describe "Legislation" do
       expect(option.reload.answers_count).to eq(1)
     end
 
+    context "with CSRF protection enabled" do
+      around do |example|
+        original_allow_forgery_protection = ActionController::Base.allow_forgery_protection
+        ActionController::Base.allow_forgery_protection = true
+        example.run
+      ensure
+        ActionController::Base.allow_forgery_protection = original_allow_forgery_protection
+      end
+
+      scenario "answers question automatically when selecting an option" do
+        question = process.questions.first
+        create(:legislation_question_option, question: question, value: "Yes")
+        create(:legislation_question_option, question: question, value: "No")
+        create(:legislation_question_option, question: question, value: "I don't know")
+        user = create(:user, :level_two)
+
+        login_as(user)
+        visit legislation_process_question_path(process, question)
+
+        expect(page).not_to have_button "Submit answer"
+
+        choose "I don't know", allow_label_click: true
+
+        within(:css, "label.is-active") do
+          expect(page).to have_content "I don't know"
+          expect(page).not_to have_content "Yes"
+          expect(page).not_to have_content "No"
+        end
+        expect(page).to have_css "form.disabled"
+      end
+    end
+
     scenario "cannot answer question when phase not open", :no_js do
       process.update!(debate_end_date: Date.current - 1.day)
       question = process.questions.first
