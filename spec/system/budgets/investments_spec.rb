@@ -1356,6 +1356,24 @@ describe "Budget Investments" do
         expect(page).to have_content "1 support"
       end
     end
+
+    scenario "Support counts stay hidden when the selecting phase was disabled", :no_js do
+      budget.phases.selecting.update!(enabled: false)
+      investment = create(:budget_investment, heading: heading)
+
+      visit budget_investments_path(budget, heading_id: heading.id)
+
+      within("#budget_investment_#{investment.id}") do
+        expect(page).not_to have_content "No supports"
+        click_link investment.title
+      end
+
+      expect(page).to have_css "h1", text: investment.title
+      within("aside") do
+        expect(page).not_to have_content "No supports"
+        expect(page).not_to have_css "h2", text: "Supports"
+      end
+    end
   end
 
   context "Publishing prices phase" do

@@ -170,11 +170,19 @@ describe Budget::Investment do
   end
 
   describe "#should_show_vote_count?" do
-    it "returns true in valuating phase" do
+    it "shows the count during valuation even when no one supported the investment" do
       budget = create(:budget, :valuating)
       investment = create(:budget_investment, budget: budget)
 
       expect(investment.should_show_vote_count?).to be true
+    end
+
+    it "hides the count during valuation if the selecting phase was disabled" do
+      budget = create(:budget, :valuating)
+      budget.phases.selecting.update!(enabled: false)
+      investment = create(:budget_investment, budget: budget)
+
+      expect(investment.should_show_vote_count?).to be false
     end
 
     it "returns false in any other phase" do
