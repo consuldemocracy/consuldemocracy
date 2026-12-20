@@ -339,7 +339,7 @@ class Budget
     end
 
     def should_show_vote_count?
-      budget.valuating?
+      budget.valuating? && budget.phases.any? { |phase| phase.kind == "selecting" && phase.enabled? }
     end
 
     def should_show_ballots?
