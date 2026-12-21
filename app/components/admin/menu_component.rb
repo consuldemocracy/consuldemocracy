@@ -27,7 +27,7 @@ class Admin::MenuComponent < ApplicationComponent
         profiles_links,
         stats_link,
         settings_links,
-        dashboard_links
+        (sensemaker_link if Sensemaker.enabled?)
       ]
     end
 
@@ -554,6 +554,15 @@ class Admin::MenuComponent < ApplicationComponent
           administrator_tasks_link
         )
       end
+    end
+
+    def sensemaker_link
+      [
+        t("admin.menu.sensemaker"),
+        admin_sensemaker_jobs_path,
+        controller_name == "jobs" && controller.class.module_parent == Admin::Sensemaker,
+        class: "sensemaker-link"
+      ]
     end
 
     def administrator_tasks_link
