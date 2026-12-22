@@ -18,6 +18,10 @@ class Poll::Stats
          null_percentage_web null_percentage_booth null_percentage_letter total_null_percentage]
   end
 
+  def participants_from_original_table
+    poll.voters
+  end
+
   def total_participants
     total_participants_web + total_participants_booth
   end
@@ -104,8 +108,8 @@ class Poll::Stats
 
   private
 
-    def participant_ids
-      voters
+    def age_column
+      :age
     end
 
     def voters
