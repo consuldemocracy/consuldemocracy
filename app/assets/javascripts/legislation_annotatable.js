@@ -43,7 +43,7 @@
         var default_top = $(".calc-comments").offset().top + $(".calc-comments .draft-panel").outerHeight();
 
         $("#comments-box").css({
-          top: event.offset - default_top
+          marginTop: App.LegislationAnnotatable.isMobile() ? 0 : Math.max(0, event.offset - default_top)
         });
       }
       if (App.LegislationAnnotatable.isMobile()) {
@@ -107,7 +107,7 @@
         $("#new_legislation_annotation #legislation_annotation_quote").val(this.annotation.quote);
         $("#new_legislation_annotation #legislation_annotation_ranges").val(JSON.stringify(this.annotation.ranges));
         $("#comments-box").css({
-          top: position.top - $(".calc-comments").offset().top
+          marginTop: App.LegislationAnnotatable.isMobile() ? 0 : Math.max(0, position.top - $(".calc-comments").offset().top)
         });
         if ($("[data-legislation-open-phase]").data("legislation-open-phase") !== false) {
           App.LegislationAnnotatable.highlight("#7fff9a");
