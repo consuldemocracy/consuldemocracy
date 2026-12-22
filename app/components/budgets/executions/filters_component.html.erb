@@ -14,7 +14,7 @@
     <%= select_tag :status,
                    options_from_collection_for_select(statuses,
                                                       :id,
-                                                      lambda { |s| "#{s.name} (#{filters_select_counts(s.id)})" },
+                                                      method(:status_label),
                                                       params[:status]),
                    prompt: t("budgets.executions.filters.status.all",
                              count: budget.investments.winners.with_milestones.count) %>

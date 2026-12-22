@@ -233,6 +233,71 @@ describe "Executions" do
     end
   end
 
+  context "Pagination", :no_js do
+    def project_titles
+      all(".budget-executions-investment h5 a").map(&:text)
+    end
+
+    scenario "counts each winning project once and links to districts on later pages" do
+      last_heading = create(:budget_heading, group: group, name: "West")
+      last = create(:budget_investment, :winner, heading: last_heading)
+      create(:milestone, milestoneable: last)
+
+      first_heading = create(:budget_heading, group: group, name: "East")
+      projects = create_list(:budget_investment, 11, :winner, heading: first_heading)
+      projects.each { |project| create(:milestone, milestoneable: project) }
+      create(:milestone, milestoneable: projects.first)
+
+      visit budget_executions_path(budget)
+
+      expect(project_titles).to eq(projects.first(10).map(&:title))
+      expect(page).to have_css("h4", text: "East (11)")
+
+      click_link "West"
+
+      expect(project_titles).to eq([projects.last.title, last.title])
+      expect(page).to have_css("h4", text: "East (11)")
+      expect(page).to have_css("h4", text: "West (1)")
+
+      click_link "Previous"
+
+      expect(project_titles).to eq(projects.first(10).map(&:title))
+    end
+
+    scenario "applies both filters before pagination and keeps their totals across pages" do
+      planning = create(:milestone_status, name: "Planning")
+      completed = create(:milestone_status, name: "Completed")
+      create(:milestone, milestoneable: investment1, status: planning)
+      investment2.update!(tag_list: ["Water"])
+      create(:milestone, milestoneable: investment2, status: planning, publication_date: Date.yesterday)
+      create(:milestone, milestoneable: investment2, status: completed)
+
+      projects = create_list(:budget_investment, 11, :winner, heading: heading, milestone_tag_list: ["Water"])
+      projects.each { |project| create(:milestone, milestoneable: project, status: planning) }
+
+      visit budget_executions_path(budget, status: planning.id, milestone_tag: "Water")
+
+      expect(project_titles).to eq(projects.first(10).map(&:title))
+
+      click_link "Next"
+
+      expect(project_titles).to eq([projects.last.title])
+      expect(page).to have_select("Project's current state", selected: "Planning (12)")
+      expect(page).to have_select("Milestone tag", selected: "Water (12)")
+
+      click_link heading.name
+
+      expect(project_titles).to eq(projects.first(10).map(&:title))
+
+      click_link "Next"
+      select "Completed (1)", from: "Project's current state"
+      click_button "Filter"
+
+      expect(project_titles).to eq([investment2.title])
+      expect(page).not_to have_link("Next")
+    end
+  end
+
   context "Heading Order" do
     scenario "Non-city headings are displayed in alphabetical order" do
       heading.destroy!
