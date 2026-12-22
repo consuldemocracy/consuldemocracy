@@ -7,14 +7,23 @@ class Budgets::Executions::FiltersComponent < ApplicationComponent
   end
 
   def options_for_milestone_tags
-    budget.investments_milestone_tags.map do |tag|
-      ["#{tag} (#{budget.investments.winners.by_tag(tag).count})", tag]
+    # Offer milestone tags only, but count matches across contexts just like tagged_with.
+    winners = budget.investments.winners
+    tag_ids = winners.joins(:milestone_tags).select("tags.id")
+    counts = winners.joins(:base_tags).where(tags: { id: tag_ids }).group("tags.name").distinct.count(:id)
+
+    counts.sort.map do |tag, count|
+      ["#{tag} (#{count})", tag]
     end
   end
 
   private
 
-    def filters_select_counts(status)
-      budget.investments.winners.with_milestone_status_id(status).count
+    def status_label(status)
+      "#{status.name} (#{status_counts.fetch(status.id, 0)})"
+    end
+
+    def status_counts
+      @status_counts ||= budget.investments.winners.latest_status_milestones.group(:status_id).count
     end
 end

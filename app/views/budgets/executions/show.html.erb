@@ -33,9 +33,10 @@
       <%= t("budgets.executions.heading_selection_title") %>
     </h3>
     <ul class="menu vertical no-margin-top no-padding-top">
-      <% @investments_by_heading.keys.each do |heading| %>
+      <% @heading_pages.each do |heading, page| %>
         <li>
-          <%= link_to heading.name, "#" + heading.name.parameterize %>
+          <%= link_to heading.name,
+                      current_path_with_query_params(page: page, anchor: heading.name.parameterize) %>
         </li>
       <% end %>
     </ul>
@@ -44,8 +45,9 @@
   <div class="small-12 medium-9 large-10 column">
     <%= render Budgets::Executions::FiltersComponent.new(@budget, @statuses) %>
 
-    <% if @investments_by_heading.any? %>
-      <%= render Budgets::Executions::InvestmentsComponent.new(@investments_by_heading) %>
+    <% if @investments.present? %>
+      <%= render Budgets::Executions::InvestmentsComponent.new(@investments, @heading_counts) %>
+      <%= paginate @investments %>
     <% else %>
       <div class="callout primary clear">
         <%= t("budgets.executions.no_winner_investments") %>

@@ -379,10 +379,16 @@ class Budget
       valuator_groups.map(&:name).compact.join(", ").presence
     end
 
+    def self.latest_status_milestones
+      latest_ids = Milestone.where(milestoneable: all).published.with_status
+                            .select("DISTINCT ON (milestoneable_id) milestones.id")
+                            .order(:milestoneable_id, publication_date: :desc, created_at: :desc, id: :desc)
+
+      Milestone.where(id: latest_ids)
+    end
+
     def self.with_milestone_status_id(status_id)
-      includes(milestones: :translations).select do |investment|
-        investment.milestone_status_id == status_id.to_i
-      end
+      where(id: latest_status_milestones.where(status_id: status_id).select(:milestoneable_id))
     end
 
     def milestone_status_id
