@@ -13,6 +13,42 @@ describe Poll::Stats do
     end
   end
 
+  describe "voter demographics" do
+    it "uses the original gender and geozone when regenerating a closed poll's stats", :with_cache do
+      original = create(:geozone)
+      current = create(:geozone)
+      user = create(:user, :level_two, gender: "female", geozone: original)
+      create(:poll_voter, poll: poll, user: user)
+
+      travel_to(poll.ends_at + 1.day) do
+        user.update!(gender: "male", geozone: current)
+        stats.generate
+
+        expect(stats.female_percentage).to eq 100.0
+        expect(stats.male_percentage).to eq 0.0
+        expect(stats.participants_by_geozone[original.name][:count]).to eq 1
+        expect(stats.participants_by_geozone[current.name][:count]).to eq 0
+      end
+    end
+
+    it "does not fill in a missing age from a later profile update" do
+      user = create(:user, :level_two, date_of_birth: nil)
+      create(:poll_voter, poll: poll, user: user)
+      user.update!(date_of_birth: 32.years.ago)
+
+      expect(stats.age?).to be false
+      expect(stats.total_no_demographic_data).to eq 1
+    end
+
+    it "uses the age at voting even if the voter has a birthday before the poll closes" do
+      user = create(:user, :level_two, date_of_birth: 35.years.ago.to_date + 1.day)
+      create(:poll_voter, poll: poll, user: user)
+
+      expect(stats.participants_by_age["30 - 34"][:count]).to eq 1
+      expect(stats.participants_by_age["35 - 39"][:count]).to eq 0
+    end
+  end
+
   describe "total participants" do
     it "supports every channel" do
       3.times { create(:poll_voter, :from_web, poll: poll) }
@@ -180,14 +216,10 @@ describe Poll::Stats do
     it "returns stats based on what happened when the voting took place" do
       travel_to(100.years.ago) do
         [16, 18, 32, 32, 33, 34, 64, 65, 71, 73, 90, 99, 105].each do |age|
-          create(:user, date_of_birth: age.years.ago - rand(0..11).months)
+          user = create(:user, :level_two, date_of_birth: age.years.ago)
+          create(:poll_voter, poll: poll, user: user)
         end
-
-        create(:poll, starts_at: 1.minute.from_now, ends_at: 2.minutes.from_now)
       end
-
-      stats = Poll::Stats.new(Poll.last)
-      allow(stats).to receive(:participants).and_return(User.all)
 
       expect(stats.participants_by_age["16 - 19"][:count]).to eq 2
       expect(stats.participants_by_age["20 - 24"][:count]).to eq 0

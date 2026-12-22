@@ -23,6 +23,12 @@ class Poll
     scope :booth,  -> { where(origin: "booth") }
     scope :letter, -> { where(origin: "letter") }
 
+    scope :male,   -> { where(gender: "male") }
+    scope :female, -> { where(gender: "female") }
+
+    # Age is already recorded at voting time, regardless of when the poll closed.
+    scope :between_ages, ->(from, to, at_time:) { where(age: from..to) }
+
     def set_demographic_info
       return if user.blank?
 

@@ -92,9 +92,12 @@ module Statisticable
   end
 
   def participants
+    participants_from_original_table
+  end
+
+  def participants_from_original_table
     @participants ||= User.unscoped.where(id: participant_ids)
   end
-  alias_method :participants_from_original_table, :participants
 
   def total_male_participants
     participants.male.count
@@ -105,7 +108,10 @@ module Statisticable
   end
 
   def total_no_demographic_data
-    participants.where("gender IS NULL OR date_of_birth IS NULL OR geozone_id IS NULL").count
+    participants.where(gender: nil)
+                .or(participants.where(age_column => nil))
+                .or(participants.where(geozone_id: nil))
+                .count
   end
 
   def male_percentage
@@ -165,13 +171,17 @@ module Statisticable
       participations.map { |participation| self.class.send("#{participation}_methods") }.flatten
     end
 
+    def age_column
+      :date_of_birth
+    end
+
     def create_participants_table
       User.connection.create_table(
         participants_table_name,
         temporary: true,
         as: participants_from_original_table.to_sql
       )
-      User.connection.add_index participants_table_name, :date_of_birth
+      User.connection.add_index participants_table_name, age_column
       User.connection.add_index participants_table_name, :geozone_id
       @participants_table_created = true
     end
@@ -186,7 +196,9 @@ module Statisticable
     end
 
     def participants_class
-      @participants_class ||= Class.new(User).tap { |klass| klass.table_name = participants_table_name }
+      @participants_class ||= Class.new(participants_from_original_table.klass).tap do |klass|
+        klass.table_name = participants_table_name
+      end
     end
 
     def participants_table_created?
