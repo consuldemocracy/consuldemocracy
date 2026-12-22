@@ -37,3 +37,5 @@ tmp/
 # Test results
 /spec/examples.txt
 /coverage/
+
+/vendor/sensemaking-tools/
