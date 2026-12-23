@@ -588,4 +588,42 @@ describe Poll do
       expect(Poll.search("space")).to eq [park, square]
     end
   end
+
+  describe "#generate_slug" do
+    let(:valid_dates) { { starts_at: 1.day.from_now, ends_at: 1.week.from_now } }
+
+    it "generates a slug from the name on create" do
+      poll = Poll.create!(name: "Budget survey", **valid_dates)
+
+      expect(poll.slug).to eq("budget-survey")
+    end
+
+    it "appends a numeric suffix when another poll has the same slug" do
+      first_poll = Poll.create!(name: "Budget survey", **valid_dates)
+      second_poll = Poll.create!(name: "Budget survey", **valid_dates)
+      third_poll = Poll.create!(name: "Budget survey", **valid_dates)
+
+      expect(first_poll.slug).to eq("budget-survey")
+      expect(second_poll.slug).to eq("budget-survey-2")
+      expect(third_poll.slug).to eq("budget-survey-3")
+    end
+
+    it "updates the slug when the poll name changes" do
+      first_poll = Poll.create!(name: "Budget survey", **valid_dates)
+      second_poll = Poll.create!(name: "Budget survey", **valid_dates)
+
+      second_poll.update!(name: "Budget survey 2025")
+
+      expect(first_poll.reload.slug).to eq("budget-survey")
+      expect(second_poll.reload.slug).to eq("budget-survey-2025")
+    end
+
+    it "keeps the slug when updating attributes other than name" do
+      Poll.create!(name: "Budget survey", **valid_dates)
+      second_poll = Poll.create!(name: "Budget survey", **valid_dates)
+
+      expect { second_poll.update!(summary: "Updated summary") }
+        .not_to change { second_poll.reload.slug }.from("budget-survey-2")
+    end
+  end
 end

@@ -5,7 +5,6 @@ class Poll < ApplicationRecord
   include ActsAsParanoidAliases
   include Notifiable
   include Searchable
-  include Sluggable
   include Reportable
   include SDG::Relatable
 
@@ -13,6 +12,7 @@ class Poll < ApplicationRecord
   translates :summary,     touch: true
   translates :description, touch: true
   include Globalizable
+  include Sluggable
 
   RECOUNT_DURATION = 1.week
 
@@ -208,7 +208,22 @@ class Poll < ApplicationRecord
   end
 
   def generate_slug?
-    slug.nil?
+    slug.blank? || translations.any?(&:will_save_change_to_name?)
+  end
+
+  def generate_slug
+    base_slug = name.to_s.parameterize
+    return self.slug = nil if base_slug.blank?
+
+    candidate = base_slug
+    counter = 2
+
+    while Poll.where.not(id: id).exists?(slug: candidate)
+      candidate = "#{base_slug}-#{counter}"
+      counter += 1
+    end
+
+    self.slug = candidate
   end
 
   def only_one_active
