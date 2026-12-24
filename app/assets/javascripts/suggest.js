@@ -7,6 +7,7 @@
         $this = $(this);
         callback = function() {
           var js_suggest_selector, locale;
+          window.clearTimeout(timer);
           js_suggest_selector = $this.data("js-suggest");
 
           if (js_suggest_selector.startsWith(".")) {
