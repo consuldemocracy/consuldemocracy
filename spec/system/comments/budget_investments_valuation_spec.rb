@@ -80,6 +80,23 @@ describe "Internal valuation comments on Budget::Investments" do
       expect(page).not_to have_content("Have you thought about...?")
     end
 
+    scenario "Create comment as a valuator assigned via a valuator group" do
+      valuator_group = create(:valuator_group, valuators: [valuator_user.valuator])
+      group_investment = create(:budget_investment, budget: budget, valuator_groups: [valuator_group])
+
+      visit valuation_budget_budget_investment_path(budget, group_investment)
+
+      fill_in "Leave your comment", with: "Group valuator comment"
+      click_button "Publish comment"
+
+      within "#comments" do
+        expect(page).to have_content("Group valuator comment")
+      end
+
+      visit budget_investment_path(group_investment.budget, group_investment)
+      expect(page).not_to have_content("Group valuator comment")
+    end
+
     scenario "Reply to existing valuation" do
       comment = create(:comment, :valuation, author: admin_user, commentable: investment)
 

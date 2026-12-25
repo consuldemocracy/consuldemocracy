@@ -96,8 +96,7 @@ class Valuation::BudgetInvestmentsController < Valuation::BaseController
 
     def restrict_access_to_assigned_items
       return if current_user.administrator? ||
-                Budget::ValuatorAssignment.exists?(investment_id: params[:id],
-                                                   valuator_id: current_user.valuator.id)
+                current_user.valuator.assigned_investment_ids.include?(params[:id].to_i)
 
       raise ActionController::RoutingError, "Not Found"
     end
