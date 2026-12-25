@@ -252,6 +252,20 @@ describe "Valuation budget investments" do
         expect(page).to have_content("Rick (rick@valuators.org)")
       end
     end
+
+    scenario "visible for valuators assigned via a valuator group" do
+      valuator_group = create(:valuator_group, valuators: [valuator])
+      group_investment = create(:budget_investment, :visible_to_valuators,
+                                budget: budget,
+                                valuator_groups: [valuator_group])
+
+      visit valuation_budget_budget_investments_path(budget)
+      click_link group_investment.title
+
+      expect(page).to have_content("Investment preview")
+      expect(page).to have_content(group_investment.title)
+      expect(page).to have_content(group_investment.description)
+    end
   end
 
   describe "Valuate" do

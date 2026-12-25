@@ -29,6 +29,7 @@ describe Abilities::Valuator do
   it { should be_able_to(:valuate, assigned_investment) }
   it { should be_able_to(:valuate, group_assigned_investment) }
   it { should be_able_to(:comment_valuation, assigned_investment) }
+  it { should be_able_to(:comment_valuation, group_assigned_investment) }
 
   it { should_not be_able_to(:valuate, non_assigned_investment) }
   it { should_not be_able_to(:valuate, finished_assigned_investment) }
