@@ -445,7 +445,7 @@ GEM
     net-smtp (0.5.1)
       net-protocol
     net-ssh (7.3.3)
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     nkf (0.3.0)
     nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
@@ -574,7 +574,7 @@ GEM
       eventmachine_httpserver
       http_parser.rb (~> 0.8.0)
       multi_json
-    puma (7.2.1)
+    puma (7.2.3)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.8)
@@ -944,7 +944,7 @@ DEPENDENCIES
   pronto-rubocop (~> 0.11.6)
   pronto-stylelint (~> 0.11.1)
   puffing-billy (~> 4.0)
-  puma (~> 7.2.1)
+  puma (~> 7.2.3)
   rails (~> 8.1.4.1)
   recipient_interceptor (~> 0.3.3)
   redcarpet (~> 3.6.1)
