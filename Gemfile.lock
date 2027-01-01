@@ -1,7 +1,7 @@
 GEM
   remote: https://rubygems.org/
   specs:
-    Ascii85 (2.0.1)
+    Ascii85 (3.0.0)
     action_text-trix (2.1.19)
       railties
     actioncable (8.1.4.1)
@@ -83,7 +83,7 @@ GEM
     addressable (2.9.1)
       public_suffix (>= 2.0.2, < 8.0)
     aes_key_wrap (1.1.0)
-    afm (1.0.0)
+    afm (1.0.1)
     ahoy_matey (5.5.0)
       activesupport (>= 7.2)
       cgi
@@ -246,7 +246,7 @@ GEM
     execjs (2.10.0)
     exiftool (1.4.3)
       json
-    exiftool_vendored (13.59.0)
+    exiftool_vendored (13.71.0)
       exiftool (>= 0.7.0)
     factory_bot (6.5.6)
       activesupport (>= 6.1.0)
@@ -310,7 +310,7 @@ GEM
     gyoku (1.4.0)
       builder (>= 2.1.2)
       rexml (~> 3.0)
-    hashery (2.1.2)
+    hashery (2.2.2)
     hashie (5.2.0)
       logger
     herb (0.11.1)
@@ -349,7 +349,7 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    json (2.21.2)
+    json (3.3.2)
     json-jwt (1.16.7)
       activesupport (>= 4.2)
       aes_key_wrap
@@ -531,8 +531,8 @@ GEM
     parser (3.3.11.1)
       ast (~> 2.4.1)
       racc
-    pdf-reader (2.16.0)
-      Ascii85 (>= 1.0, < 3.0, != 2.0.0)
+    pdf-reader (2.18.0)
+      Ascii85 (>= 1.0, < 4.0, != 2.0.0)
       afm (>= 0.2.1, < 2)
       hashery (~> 2.0)
       ttfunk
@@ -905,7 +905,7 @@ DEPENDENCIES
   devise-security (~> 0.18.0)
   email_spec (~> 2.3.1)
   erb_lint (~> 0.9.0)
-  exiftool_vendored (~> 13.59.0)
+  exiftool_vendored (~> 13.71.0)
   factory_bot_rails (~> 6.5.1)
   faker (~> 3.8.0)
   faraday-retry (~> 2.4.0)
@@ -935,7 +935,7 @@ DEPENDENCIES
   omniauth-twitter (~> 1.5.0)
   omniauth_openid_connect (~> 0.8.0)
   paranoia (~> 3.1.0)
-  pdf-reader (~> 2.16.0)
+  pdf-reader (~> 2.18.0)
   pexels (~> 0.5.0)
   pg (~> 1.6.3)
   pg_search (~> 2.4.0)
